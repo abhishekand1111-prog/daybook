@@ -296,6 +296,10 @@ button.b{border:0;background:none;padding:0;font:inherit;cursor:pointer}
 .bmeta{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}.bmeta .badge{font-size:11px}
 .bnrow{display:flex;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:9px 0;cursor:pointer;font:inherit;color:inherit}.card .bnrow:first-of-type{border-top:0}
 .bnrow .bnk{font-size:17px;flex:none;width:22px}.bnrow .bnt{display:block;font-size:14px;line-height:1.45;margin-bottom:2px}
+.tt{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;color:var(--mute);background:var(--chip);border-radius:99px;padding:1px 7px}.tt.on{color:#fff;background:var(--good)}.tt.over{color:var(--bad);background:var(--badbg)}.tt.on.over{color:#fff;background:var(--bad)}
+.tplay{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--good);background:none;color:var(--good);font-size:13px;cursor:pointer;display:grid;place-items:center}.tplay.on{background:var(--good);color:#fff;animation:livepulse 1.6s infinite}
+.ptask.running{background:var(--goodbg);border-radius:12px;margin:0 -6px;padding-left:6px;padding-right:6px}
+.tasklive .big{font-variant-numeric:tabular-nums}
 .tedit{display:block;margin:0 0 0 auto;min-height:32px;padding:6px 4px !important;border:0;background:none;color:inherit;opacity:.6;font:inherit;font-size:12px;cursor:pointer}
 .trow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.trow .em{font-size:20px;width:28px;text-align:center}
 .trow.off b{opacity:.45;text-decoration:line-through}
@@ -513,7 +517,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <script>
 (function(){
 'use strict';
-var APP_VERSION = 'v40';
+var APP_VERSION = 'v41';
 
 // ---------- utils ----------
 function $(s, r){ return (r || document).querySelector(s); }
@@ -1073,6 +1077,18 @@ function runShortcut(){
 
 // ---------- patterns: what goes with your better days ----------
 // Splits the last 90 logged days by one thing (slept 7h+, moved, read…) and compares another.
+// how long tasks really take, by size, and how good your estimates are (last 30 days)
+function taskPatternsHtml(){
+  var t = today(), done = [];
+  for (var i = 0; i < 30; i++){ var d = addDays(t, -i); dayTasks(d).forEach(function(x){ if (x.done && taskSpent(x) > 0) done.push(x); }); }
+  if (done.length < 3) return '<div class="card"><div class="h2">⏱ Your tasks</div><div class="small muted">Use ▶ on a few tasks. After 3 timed tasks you\'ll see how long each size really takes and how close your estimates are.</div></div>';
+  var rows = TORDER.map(function(k){ var a = done.filter(function(x){ return tSize(x) === k; }); return a.length ? '<div class="row between small ptrow"><span>' + TSIZE[k].ic + ' ' + TSIZE[k].name + ' tasks</span><b>' + hm(sum(a.map(taskSpent)) / a.length) + ' <span class="tiny muted">avg · ' + a.length + ' done</span></b></div>' : ''; }).join('');
+  var est = done.filter(function(x){ return x.est; }), ratio = est.length ? sum(est.map(function(x){ return taskSpent(x) / (x.est * 60000); })) / est.length : 0;
+  var longest = done.slice().sort(function(a, b){ return taskSpent(b) - taskSpent(a); }).slice(0, 3);
+  return '<div class="card"><div class="h2">⏱ Your tasks<span class="tiny muted">last 30 days</span></div>' + rows +
+    (est.length >= 2 ? '<div class="pv ' + (ratio > 1.2 ? 'bad' : ratio < 0.8 ? 'good' : 'good') + '" style="margin-top:8px">Tasks take you <b>' + (Math.round(ratio * 10) / 10) + '×</b> your estimate' + (ratio > 1.2 ? '. Plan a little more time.' : ratio < 0.8 ? '. You can plan more in a day.' : '. Your estimates are about right.') + ' <span class="tiny muted">· ' + est.length + ' tasks</span></div>' : '') +
+    '<div class="lbl" style="margin-top:10px">Took the longest</div>' + longest.map(function(x){ return '<div class="row between small ptrow"><span class="ell">' + TSIZE[tSize(x)].ic + ' ' + esc(x.text) + '</span><b>' + hm(taskSpent(x)) + '</b></div>'; }).join('') + '</div>';
+}
 function patternsHtml(){
   var t = today(), days = [];
   for (var i = 1; i <= 90; i++){ var d = addDays(t, -i); if (dayActive(d)) days.push(d); }
@@ -1114,6 +1130,7 @@ function patternsHtml(){
   var best = av.indexOf(Math.max.apply(null, av.filter(function(v){ return v != null; }))), worst = av.indexOf(Math.min.apply(null, av.filter(function(v){ return v != null; })));
   rows.sort(function(a, b){ return b[0] - a[0]; });
   h += '<div class="card"><div class="h2">What goes with your better days</div>' + (rows.length ? rows.map(function(r){ return r[1]; }).join('') : '<div class="small muted">No clear patterns yet. They show once there are enough days on both sides.</div>') + '</div>';
+  h += taskPatternsHtml();
   // your week as bars, Monday first, best day in green and weakest in red
   if (best >= 0 && worst >= 0 && best !== worst){
     var order = [1, 2, 3, 4, 5, 6, 0], amx = Math.max.apply(null, av.filter(function(v){ return v != null; }).map(Math.abs).concat([1]));
@@ -1362,6 +1379,8 @@ function reviewOf(d){
       else nx.push([c.label + (c.prog ? ' (' + c.prog + ')' : ''), '', false]);
     });
   }
+  // a finished task that ran well past its estimate
+  (day.tasks || []).forEach(function(x){ var sp = taskSpent(x); if (x.done && x.est && sp > x.est * 60000 * 1.25) mi.push(['⏱ ' + x.text + ' took ' + hm(sp) + ' (estimate ' + estTxt(x.est) + ')', '⏱ Tasks over their estimate', false]); });
   (day.tasks || []).filter(function(x){ return !x.done; }).forEach(function(x){ nx.push([(d < t ? 'Carry over: ' : '') + TSIZE[tSize(x)].ic + ' ' + x.text, '', false]); });
   var yd = dayRec(addDays(d, -1));
   (yd.nx || []).forEach(function(x){ nx.push([x + ' · from ' + (d === t ? 'yesterday' : dShort(addDays(d, -1))), '', false]); });
@@ -1741,8 +1760,11 @@ function livePillHtml(){
   if (S.tab === 'today' || !liveCount() || (S.cfg.todayHide || {}).live) return '';
   var w = openWd(), n = liveCount(), body, btn;
   // no pill on the screen that already shows the running thing
-  if ((w && S.tab === 'work') || (!w && !S.timer && S.tab === 'skills')) return '';
-  if (w){
+  if (!runningTask() && ((w && S.tab === 'work') || (!w && !S.timer && S.tab === 'skills'))) return '';
+  var rtk = runningTask();
+  if (rtk){
+    body = '⏱ ' + esc(rtk.x.text) + ' · ' + tickSpan(rtk.x, 'hms'); btn = '<button class="lpbtn" data-act="task-tog" data-v="' + rtk.x.id + '" data-day="' + rtk.d + '">✓ Done</button>';
+  } else if (w){
     var a = wdActive(w), ac = a ? awayOf(a) : null;
     body = (ac ? ac.icon + ' ' + ac.verb : '💼 Working') + ' · <span class="wtick" data-k="' + (a ? 'away' : 'work') + '">' + (a ? hms(wdAway(w, a)) : hm(wdWork(w))) + '</span>';
     btn = a ? '<button class="lpbtn" data-act="wd-end">▶ Back</button>' : '<button class="lpbtn" data-act="wd-out">🚪 Check out</button>';
@@ -1757,10 +1779,15 @@ function livePillHtml(){
 }
 
 // ---------- Live now: whatever is running shows at the top of Today, with its controls ----------
-function liveCount(){ return (S.timer ? 1 : 0) + (S.focus ? 1 : 0) + (openWd() ? 1 : 0); }
+function liveCount(){ return (S.timer ? 1 : 0) + (S.focus ? 1 : 0) + (openWd() ? 1 : 0) + (runningTask() ? 1 : 0); }
 function liveHtml(){
   if (!liveCount() || (S.cfg.todayHide || {}).live) return '';
   var h = '<div class="livehead"><span class="live"></span>Live now</div>';
+  var rt = runningTask();
+  if (rt){ var x = rt.x;
+    h += '<div class="card hero tasklive"><div class="small muted">⏱ Working on · ' + TSIZE[tSize(x)].ic + ' ' + TSIZE[tSize(x)].name + ' task</div><div class="mid" style="text-transform:none;margin:4px 0">' + esc(x.text) + '</div>' +
+      '<div class="big">' + tickSpan(x, 'hms') + '</div>' + (x.est ? '<div class="small muted">estimate ' + estTxt(x.est) + '</div>' : '') +
+      '<div class="btns" style="margin-top:10px"><button class="btn sm ghost" data-act="task-pause" data-v="' + x.id + '" data-day="' + rt.d + '">⏸ Pause</button><button class="btn sm" data-act="task-tog" data-v="' + x.id + '" data-day="' + rt.d + '">✓ Done</button></div></div>'; }
   h += timerHtml();
   if (S.focus) h += focusCard();
   var ow = openWd();
@@ -1799,7 +1826,8 @@ function loopItems(d){
   focusList().filter(function(x){ return x.date === d; }).forEach(function(x){ var sk = x.skillId && S.recs[x.skillId]; at(x.at, '⏱', 'Focus · ' + (sk ? sk.name : x.label || 'Work') + ' · ' + mins(x.mins)); });
   pracs().filter(function(p){ return p.date === d && p.via !== 'focus' && p.via !== 'base'; }).forEach(function(p){ var sk = S.recs[p.skillId]; at(p.at, '🎯', 'Practised ' + (sk ? sk.name : 'a skill') + ' · ' + mins(p.mins)); });
   exps().filter(function(e){ return e.date === d && !expOfMeal[e.id]; }).forEach(function(e){ var c = cat(e.cat); at(e.at, e.subId ? '🔁' : c.emoji, (e.note || c.name) + ' · ' + money(e.amt, 0)); });
-  (day.tasks || []).filter(function(x){ return x.done; }).forEach(function(x){ if (x.doneAt) at(x.doneAt, '✅', 'Done · ' + x.text); else U.push('✅ ' + x.text); });
+  (day.tasks || []).forEach(function(x){ if (x.startedAt && onDay(x.startedAt)) I.push({t:x.startedAt, ic:'▶', text:'Started · ' + x.text}); });
+  (day.tasks || []).filter(function(x){ return x.done; }).forEach(function(x){ var sp = taskSpent(x) ? ' · ' + hm(taskSpent(x)) : ''; if (x.doneAt) at(x.doneAt, '✅', 'Done · ' + x.text + sp); else U.push('✅ ' + x.text + sp); });
   notesAll().filter(function(n){ return n.date === d; }).forEach(function(n){ at(n.at, '📝', 'Note · ' + ((n.title || '').trim() || (n.text || '').split('\n')[0]).slice(0, 50)); });
   if (day.closedAt) at(day.closedAt, '🌙', 'Closed the day · ' + ptsTxt(pointsOn(d).total) + ' pts');
   if (day.bed) I.push({t:hhmmAt(day.bed, true), ic:'🛏️', text:'In bed'});
@@ -1919,6 +1947,7 @@ function timerHtml(){
     '<button class="btn sm" data-act="timer-stop">Stop &amp; log</button><button class="x" data-act="timer-cancel" aria-label="Cancel timer">×</button></div>';
 }
 function tick(){
+  $$('.ttick').forEach(function(el){ var ms = +el.dataset.base + (el.dataset.run ? Date.now() - +el.dataset.run : 0); el.textContent = el.dataset.fmt === 'hms' ? hms(ms) : hm(ms); });
   $$('.clk').forEach(function(el){ var c = nowClock(); if (el.textContent !== c) el.textContent = c; });
   var wt = $$('.wtick');
   if (wt.length){
@@ -2642,6 +2671,8 @@ function workCard(compact){
   var h = '<div class="card hero"><div class="row between"><div><div class="small muted">💼 Since ' + clockOf(w.checkInAt) + (w.date !== t ? ' on ' + dShort(w.date) : '') + '</div>' +
     '<div class="big wtick" data-k="' + (act ? 'away' : 'work') + '">' + hms(act ? wdAway(w, act) : wdWork(w)) + '</div><div class="small muted">' + (ac ? ac.icon + ' ' + ac.verb : '🟢 Working') + '</div></div>' +
     '<div style="text-align:right"><div class="tiny muted">Worked</div><div class="mid wtick" data-k="work">' + hm(wdWork(w)) + '</div><div class="tiny muted" style="margin-top:4px">Away</div><div class="mid wtick" data-k="awayall">' + hm(wdAwayAll(w)) + '</div></div></div>';
+  var tw = sum(dayTasks(t).map(taskSpent));
+  if (tw) h += '<div class="small" style="margin-top:8px">🗒️ On tasks <b>' + hm(tw) + '</b> · untracked <b>' + hm(Math.max(0, wdWork(w) - tw)) + '</b></div>';
   if (!compact) h += wdDist(w);
   h += '<div class="wbtns">' + (act ? '<button class="btn" style="grid-column:1/-1" data-act="wd-end">▶ Back to work (end ' + ac.label.toLowerCase() + ')</button>'
       : AWAY.map(function(a){ return '<button class="btn ghost" data-act="wd-away" data-v="' + a.key + '">' + a.icon + ' ' + a.label + '</button>'; }).join('')) +
@@ -2737,9 +2768,30 @@ function tSize(x){ return TSIZE[x.size] ? x.size : x.top ? 'med' : 'small'; }
 function tasksBySize(d){ var g = {big:[], med:[], small:[]}; dayTasks(d).forEach(function(x){ g[tSize(x)].push(x); }); return g; }
 // the first size with room that day, starting from the one asked for
 function freeSize(d, want){ var g = tasksBySize(d), order = TORDER.slice(TORDER.indexOf(want || 'big')); for (var i = 0; i < order.length; i++) if (g[order[i]].length < TSIZE[order[i]].max) return order[i]; return 'small'; }
+// ---------- task timers: ▶ / ⏸ / ✓ on any task, one at a time, tied to the work check-in ----------
+// A task keeps spentMs (time so far) and runningSince (while its timer runs); startedAt is its first start,
+// est its estimate in minutes, pausedBy 'break' when a work break paused it (Back to work resumes it).
+function taskSpent(x){ return (+x.spentMs || 0) + (x.runningSince ? Date.now() - x.runningSince : 0); }
+function runningTask(){
+  for (var k in S.recs){ if (k.indexOf('day_') !== 0) continue; var ts = S.recs[k].tasks || [];
+    for (var i = 0; i < ts.length; i++) if (ts[i].runningSince) return {d:k.slice(4), x:ts[i]}; }
+  return null;
+}
+function setTask(d, id, fn){ saveTasks(d, dayTasks(d).map(function(x){ return x.id === id ? fn(Object.assign({}, x)) : x; })); }
+function pauseTask(d, id, why){ setTask(d, id, function(x){ if (x.runningSince){ x.spentMs = (+x.spentMs || 0) + Date.now() - x.runningSince; x.runningSince = null; } x.pausedBy = why || ''; return x; }); }
+function pauseRunning(why){ var r = runningTask(); if (r) pauseTask(r.d, r.x.id, why); return r; }
+function startTask(d, id){
+  var r = runningTask(); if (r && !(r.d === d && r.x.id === id)) pauseTask(r.d, r.x.id);
+  setTask(d, id, function(x){ x.runningSince = Date.now(); x.startedAt = x.startedAt || Date.now(); x.pausedBy = ''; return x; });
+}
+function estTxt(m){ return m >= 60 ? (m % 60 ? (Math.round(m / 6) / 10) + 'h' : m / 60 + 'h') : m + 'm'; }
+function tickSpan(x, fmt){ return '<span class="ttick" data-base="' + (+x.spentMs || 0) + '" data-run="' + (x.runningSince || '') + '"' + (fmt ? ' data-fmt="' + fmt + '"' : '') + '>' + (fmt === 'hms' ? hms(taskSpent(x)) : hm(taskSpent(x))) + '</span>'; }
 function taskRow(x, d){
-  return '<div class="ptask' + (x.done ? ' done' : '') + '"><button class="tick-box" data-act="task-tog" data-v="' + x.id + '" data-day="' + d + '" aria-label="Done">' + (x.done ? '✓' : '') + '</button>' +
-    '<button class="grow tl tedit2" data-act="task-edit" data-v="' + x.id + '" data-day="' + d + '">' + esc(x.text) + (x.from ? ' <span class="badge">from ' + dShort(x.from) + '</span>' : '') + '</button>' +
+  var run = !!x.runningSince, sp = taskSpent(x), over = x.est && sp > x.est * 60000;
+  return '<div class="ptask' + (x.done ? ' done' : '') + (run ? ' running' : '') + '"><button class="tick-box" data-act="task-tog" data-v="' + x.id + '" data-day="' + d + '" aria-label="Done">' + (x.done ? '✓' : '') + '</button>' +
+    '<button class="grow tl tedit2" data-act="task-edit" data-v="' + x.id + '" data-day="' + d + '">' + esc(x.text) + (x.from ? ' <span class="badge">from ' + dShort(x.from) + '</span>' : '') +
+      (sp || x.est ? '<span class="tt' + (run ? ' on' : '') + (over ? ' over' : '') + '">⏱ ' + (sp ? tickSpan(x) : '0m') + (x.est ? ' / ' + estTxt(x.est) : '') + '</span>' : '') + '</button>' +
+    (x.done ? '' : '<button class="tplay' + (run ? ' on' : '') + '" data-act="' + (run ? 'task-pause' : 'task-start') + '" data-v="' + x.id + '" data-day="' + d + '" aria-label="' + (run ? 'Pause' : 'Start timer') + '">' + (run ? '⏸' : '▶') + '</button>') +
     '<button class="tdel" data-act="task-del" data-v="' + x.id + '" data-day="' + d + '" aria-label="Delete">×</button></div>';
 }
 // the three groups with their slots; empty slots are "+ add" buttons
@@ -2769,6 +2821,8 @@ function taskForm(o){
     }).join('') + '</div>' +
     '<div class="lbl">Day</div><div class="chips" data-name="tfday">' + [[t, 'Today'], [addDays(t, 1), 'Tomorrow']].map(function(o2){ return '<button type="button" class="chip' + (d === o2[0] ? ' on' : '') + '" data-act="tf-day" data-v="' + o2[0] + '">' + o2[1] + '</button>'; }).join('') + '</div>' +
     fld('Or pick a date', '<input id="tf-date" type="date" min="' + t + '" value="' + (d > addDays(t, 1) ? d : '') + '">') +
+    '<div class="lbl">Estimate (optional)</div>' + chips('tfest', [['', 'None'], ['15', '15m'], ['30', '30m'], ['60', '1h'], ['120', '2h'], ['240', 'Half day']], x.est ? String(x.est) : '') +
+    (x.id && taskSpent(x) ? '<div class="small muted" style="margin:-4px 0 10px">⏱ ' + hm(taskSpent(x)) + ' spent so far' + (x.startedAt ? ' · first started ' + dShort(iso(new Date(x.startedAt))) + ' ' + clockOf(x.startedAt) : '') + '</div>' : '') +
     '<input type="hidden" id="tf-id" value="' + (x.id || '') + '"><input type="hidden" id="tf-from" value="' + (o.day || '') + '">' +
     '<div class="btns">' + (x.id ? '<button class="btn bad" data-act="task-del" data-v="' + x.id + '" data-day="' + d + '" data-close="1">Delete</button>' : '') + '<button class="btn" data-act="task-save">Save</button></div>';
   openSheet(h, x.id ? null : '#tf-text');
@@ -4122,17 +4176,23 @@ var A = {
     var g = tasksBySize(d), n = g[size].filter(function(y){ return y.id !== id; }).length;
     if (n >= TSIZE[size].max){ toast(TSIZE[size].name + ' is full for ' + (d === today() ? 'today' : dShort(d)) + ' (' + n + '/' + TSIZE[size].max + '). Pick another size or day.', 'warn'); return; }
     var old = id && from ? dayTasks(from).filter(function(y){ return y.id === id; })[0] : null;
-    var x = Object.assign({}, old || {id:uid(), done:false}, {text:text, size:size}); delete x.top;
+    var x = Object.assign({}, old || {id:uid(), done:false}, {text:text, size:size, est:+getChip('tfest') || 0}); delete x.top;
     if (old && from !== d) saveTasks(from, dayTasks(from).filter(function(y){ return y.id !== id; }));
     var ts = dayTasks(d), i2 = ts.map(function(y){ return y.id; }).indexOf(x.id);
     if (i2 >= 0) ts[i2] = x; else ts.push(x);
     saveTasks(d, ts); closeSheet();
     toast(TSIZE[size].ic + ' ' + (old ? 'Task updated' : TSIZE[size].name + ' task added') + (d !== today() ? ' for ' + (d === addDays(today(), 1) ? 'tomorrow' : dShort(d)) : ''));
   },
+  'task-start':function(el){
+    var d = el.dataset.day || today(), x = dayTasks(d).filter(function(y){ return y.id === el.dataset.v; })[0]; if (!x) return;
+    if (!openWd() && confirm('Check in for work too?')) A['wd-in']();
+    startTask(d, x.id); try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} toast('▶ ' + x.text);
+  },
+  'task-pause':function(el){ var d = el.dataset.day || today(), x = dayTasks(d).filter(function(y){ return y.id === el.dataset.v; })[0]; if (!x) return; pauseTask(d, x.id); toast('⏸ Paused · ' + hm(taskSpent(x)) + ' so far'); },
   'task-tog':function(el){
-    var d = el.dataset.day || S.day, before = dayScore(d), ts = dayTasks(d).map(function(x){ return x.id === el.dataset.v ? Object.assign({}, x, {done:!x.done, doneAt:x.done ? 0 : Date.now()}) : x; }); saveTasks(d, ts);
+    var d = el.dataset.day || S.day, before = dayScore(d), ts = dayTasks(d).map(function(x){ if (x.id !== el.dataset.v) return x; var y = Object.assign({}, x, {done:!x.done, doneAt:x.done ? 0 : Date.now()}); if (y.done && y.runningSince){ y.spentMs = taskSpent(x); y.runningSince = null; } return y; }); saveTasks(d, ts);
     var x = ts.filter(function(t2){ return t2.id === el.dataset.v; })[0];
-    if (x && x.done){ try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} if (before < 100 && dayScore(d) >= 100){ confetti(); toast('Full day! 🔥'); } }
+    if (x && x.done){ try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} if (x.spentMs) toast('✅ Done · ' + hm(x.spentMs) + (x.est ? ' (estimate ' + estTxt(x.est) + ')' : ''), x.est && x.spentMs > x.est * 60000 * 1.25 ? 'warn' : ''); if (before < 100 && dayScore(d) >= 100){ confetti(); toast('Full day! 🔥'); } }
   },
   'task-del':function(el){ var d = el.dataset.day || S.day, ts = dayTasks(d), x = ts.filter(function(y){ return y.id === el.dataset.v; })[0]; if (!x) return; saveTasks(d, ts.filter(function(y){ return y.id !== x.id; })); if (el.dataset.close) closeSheet();
     toast('Task deleted', '', function(){ saveTasks(d, dayTasks(d).concat([x])); toast('Undone'); }); },
@@ -4331,6 +4391,7 @@ var A = {
     if (r.work.runningSince){ r.work.accumMs += now - r.work.runningSince; r.work.runningSince = null; }
     r.away[k] = r.away[k] || {accumMs:0, runningSince:null}; r.away[k].runningSince = now;
     r.entries.push({id:uid(), type:k, startAt:now, endAt:null}); put(w.id, r);
+    var pt = pauseRunning('break'); if (pt) toast('⏸ ' + pt.x.text + ' paused for your ' + awayOf(k).label.toLowerCase());
   },
   'wd-end':function(){
     var w = openWd(), k = w && wdActive(w); if (!k) return;
@@ -4338,13 +4399,15 @@ var A = {
     r.away[k].accumMs += now - r.away[k].runningSince; r.away[k].runningSince = null;
     var last = r.entries[r.entries.length - 1]; if (last && !last.endAt) r.entries[r.entries.length - 1] = Object.assign({}, last, {endAt:now});
     r.work.runningSince = now; put(w.id, r);
+    // pick the task back up if the break paused it
+    for (var kk in S.recs){ if (kk.indexOf('day_') !== 0) continue; var hit = (S.recs[kk].tasks || []).filter(function(x){ return x.pausedBy === 'break' && !x.done; })[0]; if (hit){ startTask(kk.slice(4), hit.id); toast('▶ Back to ' + hit.text); break; } }
   },
   'wd-out':function(){
     var w = openWd(); if (!w || !confirm('Check out for the day?')) return;
     var now = Date.now(), k = wdActive(w), r = strip(w); r.away = JSON.parse(JSON.stringify(w.away || {})); r.entries = (w.entries || []).slice(); r.work = Object.assign({}, w.work);
     if (k){ r.away[k].accumMs += now - r.away[k].runningSince; r.away[k].runningSince = null; var last = r.entries[r.entries.length - 1]; if (last && !last.endAt) r.entries[r.entries.length - 1] = Object.assign({}, last, {endAt:now}); }
     else if (r.work.runningSince){ r.work.accumMs += now - r.work.runningSince; r.work.runningSince = null; }
-    r.checkOutAt = now; put(w.id, r);
+    r.checkOutAt = now; put(w.id, r); pauseRunning('out');
     toast('🚪 Checked out · ' + hm(chan(r.work)) + ' worked');
   },
   'wd-toggle':function(el){ S.wdOpen = S.wdOpen === el.dataset.v ? null : el.dataset.v; render(); },
