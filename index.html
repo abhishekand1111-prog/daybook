@@ -524,7 +524,28 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .dmx{position:absolute;top:4px;right:4px;border:0;background:none;color:var(--mute);font-size:15px;width:26px;height:26px;cursor:pointer}
 .dmate{display:flex;gap:4px;margin-top:auto}.dmate button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:8px;font-size:13px;font-weight:800;padding:4px 0;cursor:pointer}
 .dmate button.on.all{background:var(--good);border-color:var(--good);color:#fff}.dmate button.on.some{background:var(--warn);border-color:var(--warn);color:#fff}.dmate button.on.none{background:var(--bad);border-color:var(--bad);color:#fff}
-.dmlinks{display:flex;justify-content:space-between;margin-top:4px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.dmlinks{display:flex;justify-content:space-between;margin-top:4px}/* ---------- Today: the soft score card (light, airy, gentle colours instead of the black block) ---------- */
+.card.hero.soft{background:linear-gradient(170deg,var(--card) 35%,var(--accbg) 190%);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:26px;padding:18px}
+.card.hero.soft .muted,.card.hero.soft .small.muted{color:var(--mute)}
+.card.hero.soft .bad{color:var(--bad)}
+.soft .tplchip{border-color:var(--line);background:var(--card);color:var(--ink)}
+.soft .tplchip.set{background:var(--infobg);border-color:transparent;color:var(--info)}
+.soft .ring .arc{stroke:var(--acc2)}
+.soft .ring .c small{opacity:1;color:var(--mute)}
+.soft .ring .c .neg,.soft .ptsline b.neg{color:var(--bad)}
+.soft .ptsline{background:var(--accbg);color:var(--acc);font-weight:700;padding:6px 12px}
+.soft .ptsline b{color:var(--acc)}
+.soft .htiles{gap:10px;margin-top:18px}
+.soft .htile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 10px 11px;gap:3px}
+.soft .htile .hp{color:var(--mute);opacity:1}
+.soft .htile.done{background:var(--goodbg);border-color:transparent}
+.soft .htile.done .hp{color:var(--good)}
+.soft .hfill{background:linear-gradient(0deg,rgba(232,49,140,.14),rgba(232,49,140,.03))}
+.soft .hrisk.late{color:var(--warn)}
+.soft .under{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;gap:8px}
+.soft .under .ul{opacity:1;color:var(--mute)}
+.soft .uchip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px}
+.wrap > .card,.wrap > .quick{margin-bottom:14px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -539,7 +560,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <script>
 (function(){
 'use strict';
-var APP_VERSION = 'v43';
+var APP_VERSION = 'v44';
 
 // ---------- utils ----------
 function $(s, r){ return (r || document).querySelector(s); }
@@ -1658,7 +1679,7 @@ function seg(name, opts, val){
 function empty(e, t, btn){ return '<div class="empty"><div class="e">' + e + '</div>' + t + (btn ? '<div style="margin-top:12px">' + btn + '</div>' : '') + '</div>'; }
 function ring(pct, label, sub){
   var p = Math.max(0, Math.min(100, pct));
-  return '<div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9155" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3.4"/>' +
+  return '<div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9155" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="3.4"/>' +
     '<circle class="arc" cx="18" cy="18" r="15.9155" fill="none" stroke="var(--acc)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="' + p + ' 100"/></svg>' +
     '<div class="c"><div>' + label + '<small>' + sub + '</small></div></div></div>';
 }
@@ -1690,7 +1711,7 @@ function todayHtml(){
   var pt = pointsOn(d), lv = levelOf(pointsTotal()), al = streakStats(kindById('allin'));
   var dos = checks.filter(function(c){ return !c.lim; }), lims = checks.filter(function(c){ return c.lim; });
   var tp = tplOf(d), tpid = tplId(d);
-  h += '<div class="card hero"><button class="tplchip' + (tpid !== 'normal' ? ' set' : '') + '" data-act="tpl-open">' + tp.emoji + ' ' + tp.name + (tpid !== 'normal' ? ' · ' + esc(tp.desc.split('.')[0]) : '') + ' <b>▾</b></button><div class="row" style="gap:16px">' + ring(pct, '<span class="' + (pt.total < 0 ? 'neg' : '') + '">' + ptsTxt(pt.total) + '</span>', 'pts ' + (d === t ? 'today' : 'that day')) +
+  h += '<div class="card hero soft"><button class="tplchip' + (tpid !== 'normal' ? ' set' : '') + '" data-act="tpl-open">' + tp.emoji + ' ' + tp.name + (tpid !== 'normal' ? ' · ' + esc(tp.desc.split('.')[0]) : '') + ' <b>▾</b></button><div class="row" style="gap:16px">' + ring(pct, '<span class="' + (pt.total < 0 ? 'neg' : '') + '">' + ptsTxt(pt.total) + '</span>', 'pts ' + (d === t ? 'today' : 'that day')) +
     '<div class="grow"><div class="mid">' + done + ' of ' + checks.length + ' done</div><div class="small muted">' +
     (pct >= 100 ? 'Full day. Well played. 🔥' : d === t && hi < 12 && dayActive(addDays(t, -1)) ? 'Yesterday ' + ptsTxt(pointsOn(addDays(t, -1)).total) + ' pts · beat it today' : pct >= 60 ? 'Good going, keep it up.' : d === t ? 'Tap a tile when it\'s done.' : 'How that day went.') + '</div>' +
     '<button class="ptsline" data-act="go-points">Level ' + lv.lv + (al.cur ? ' · 🏆 ' + al.cur + '-day all-in' : '') + ' · points ›</button></div></div>' +
