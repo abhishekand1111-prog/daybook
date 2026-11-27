@@ -557,7 +557,17 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .trep{font-size:11px;margin-right:5px;opacity:.75}
 .tsum .big{line-height:1.1}
 .tsstats{display:flex;gap:14px;text-align:right}.tsstats>div{display:flex;flex-direction:column;gap:2px}.tsstats b{font-size:16px}
-.tsbar{height:8px;border-radius:99px;background:var(--chip);margin-top:12px;overflow:hidden}.tsbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s var(--ease)}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tsbar{height:8px;border-radius:99px;background:var(--chip);margin-top:12px;overflow:hidden}.tsbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s var(--ease)}/* ---------- task info sheet ---------- */
+.tinfo{display:inline-grid;place-items:center;margin-left:6px;width:18px;height:18px;border-radius:50%;background:var(--infobg);color:var(--info);font-size:11px;font-weight:800;vertical-align:1px}
+.tvfacts{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+.tvinfo{background:var(--card2);border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:14.5px;line-height:1.55;word-break:break-word}
+.tvinfo a{color:var(--acc);font-weight:600}
+.tichk{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;border:0;background:none;font:inherit;color:inherit;padding:5px 0;cursor:pointer}
+.tichk span{flex:none;width:20px;height:20px;margin-top:2px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:11px;color:#fff;background:var(--card)}
+.tichk.on span{background:var(--good);border-color:var(--good)}.tichk.on{color:var(--mute);text-decoration:line-through}/* ---------- note → task picker ---------- */
+.pickrow{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 14px;margin:0 0 8px;font:inherit;color:inherit;cursor:pointer}
+.pickrow:active{background:var(--card2)}
+.badge.good{background:var(--goodbg);color:var(--good)}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -572,7 +582,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <script>
 (function(){
 'use strict';
-var APP_VERSION = 'v45';
+var APP_VERSION = 'v47';
 
 // ---------- utils ----------
 function $(s, r){ return (r || document).querySelector(s); }
@@ -2927,7 +2937,7 @@ function ensureRepeats(){
   var t = today(), day = dayRec(t), ts = dayTasks(t), skip = day.repSkip || [], add = [];
   list('rtask').forEach(function(r){
     if (!repOn(r, t) || skip.indexOf(r.id) >= 0 || ts.some(function(x){ return x.rid === r.id; })) return;
-    add.push({id:uid(), text:r.text, size:r.size || 'small', est:+r.est || 0, rid:r.id, done:false});
+    add.push({id:uid(), text:r.text, size:r.size || 'small', est:+r.est || 0, info:r.info || '', rid:r.id, done:false});
   });
   if (add.length) saveTasks(t, ts.concat(add));
 }
@@ -2957,7 +2967,8 @@ function tickSpan(x, fmt){ return '<span class="ttick" data-base="' + (+x.spentM
 function taskRow(x, d){
   var run = !!x.runningSince, sp = taskSpent(x), over = x.est && sp > x.est * 60000;
   return '<div class="ptask' + (x.done ? ' done' : '') + (run ? ' running' : '') + '"><button class="tick-box" data-act="task-tog" data-v="' + x.id + '" data-day="' + d + '" aria-label="Done">' + (x.done ? '✓' : '') + '</button>' +
-    '<button class="grow tl tedit2" data-act="task-edit" data-v="' + x.id + '" data-day="' + d + '">' + (x.rid ? '<span class="trep" title="Repeats">🔁</span>' : '') + esc(x.text) + (x.from ? ' <span class="badge">from ' + dShort(x.from) + '</span>' : '') +
+    // just the heading here; details, where it came from and the rest open in the task's info sheet
+    '<button class="grow tl tedit2" data-act="task-view" data-v="' + x.id + '" data-day="' + d + '">' + (x.rid ? '<span class="trep" title="Repeats">🔁</span>' : '') + esc(x.text) + (x.info ? '<span class="tinfo" title="Has details">ⓘ</span>' : '') +
       (sp || x.est ? '<span class="tt' + (run ? ' on' : '') + (over ? ' over' : '') + '">⏱ ' + (sp ? tickSpan(x) : '0m') + (x.est ? ' / ' + estTxt(x.est) : '') + '</span>' : '') + '</button>' +
     (x.done ? '' : '<button class="tplay' + (run ? ' on' : '') + '" data-act="' + (run ? 'task-pause' : 'task-start') + '" data-v="' + x.id + '" data-day="' + d + '" aria-label="' + (run ? 'Pause' : 'Start timer') + '">' + (run ? '⏸' : '▶') + '</button>') +
     '<button class="tdel" data-act="task-del" data-v="' + x.id + '" data-day="' + d + '" aria-label="Delete">×</button></div>';
@@ -2982,7 +2993,8 @@ function plannerHtml(d){
 function taskForm(o){
   var x = o.x || {}, d = o.day || today(), size = x.id ? tSize(x) : o.size || freeSize(d), t = today(), g = tasksBySize(d);
   var h = shead(x.id ? 'Edit task' : 'New task') +
-    fld('Task', '<input id="tf-text" value="' + esc(x.text || '') + '" placeholder="What needs doing?" enterkeyhint="done">') +
+    fld('Task', '<input id="tf-text" value="' + esc(x.text || '') + '" placeholder="What needs doing? (keep it short)" enterkeyhint="done">') +
+    fld('Details (optional)', '<textarea id="tf-info" rows="4" placeholder="Steps, phone numbers, links, anything that helps. Start a line with - for a checklist.">' + esc(x.info || '') + '</textarea>') +
     '<div class="lbl">Size</div><div class="chips" data-name="tfsize">' + TORDER.map(function(k){
       var n = g[k].filter(function(y){ return y.id !== x.id; }).length;
       return '<button type="button" class="chip' + (k === size ? ' on' : '') + '" data-act="chip" data-v="' + k + '">' + TSIZE[k].ic + ' ' + TSIZE[k].name + ' <span class="muted">' + n + '/' + TSIZE[k].max + '</span></button>';
@@ -2996,6 +3008,36 @@ function taskForm(o){
     '<input type="hidden" id="tf-id" value="' + (x.id || '') + '"><input type="hidden" id="tf-from" value="' + (o.day || '') + '">' +
     '<div class="btns">' + (x.id ? '<button class="btn bad" data-act="task-del" data-v="' + x.id + '" data-day="' + d + '" data-close="1">Delete</button>' : '') + '<button class="btn" data-act="task-save">Save</button></div>';
   openSheet(h, x.id ? null : '#tf-text');
+}
+// the task's info sheet: heading, details (links tappable, "- " lines as a checklist you can tick), and its facts
+// flip the n-th "- " line of a text between "- [ ]" and "- [x]" (task details and notes share this)
+function toggleLine(s, want){
+  var n = -1;
+  return (s || '').split('\n').map(function(line){
+    var m = /^(\s*[-*]\s*)(\[( |x)\]\s*)?(.*)$/i.exec(line); if (!m) return line; n++; if (n !== want) return line;
+    var on = m[3] && m[3].toLowerCase() === 'x'; return m[1] + (on ? '[ ] ' : '[x] ') + m[4];
+  }).join('\n');
+}
+function checkCount(s){ var a = (s || '').split('\n').filter(function(l){ return /^\s*[-*]\s/.test(l); }); return {n:a.length, done:a.filter(function(l){ return /^\s*[-*]\s*\[x\]/i.test(l); }).length}; }
+function infoHtml(s, d, id, act){
+  var n = -1; act = act || 'ti-chk';
+  return esc(s).split('\n').map(function(line){
+    var m = /^\s*[-*]\s*(\[( |x)\]\s*)?(.*)$/i.exec(line), link = function(t){ return t.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); };
+    if (m){ n++; var on = m[2] && m[2].toLowerCase() === 'x'; return '<button class="tichk' + (on ? ' on' : '') + '" data-act="' + act + '" data-v="' + id + '" data-day="' + d + '" data-n="' + n + '"><span>' + (on ? '✓' : '') + '</span>' + link(m[3]) + '</button>'; }
+    return line.trim() ? '<div>' + link(line) + '</div>' : '<div style="height:8px"></div>';
+  }).join('');
+}
+function taskView(d, id){
+  var x = dayTasks(d).filter(function(y){ return y.id === id; })[0]; if (!x) return closeSheet();
+  var k = tSize(x), rp = x.rid && S.recs[x.rid] ? S.recs[x.rid] : null, sp = taskSpent(x), run = !!x.runningSince;
+  var facts = [TSIZE[k].ic + ' ' + TSIZE[k].name, d === today() ? 'Today' : d === addDays(today(), 1) ? 'Tomorrow' : dShort(d)];
+  if (rp) facts.push('🔁 ' + REPS[rp.rep]); if (x.from) facts.push('from ' + dShort(x.from)); if (x.est) facts.push('est ' + estTxt(x.est)); if (sp) facts.push('⏱ ' + hm(sp) + ' spent');
+  var h = shead(esc(x.text)) + '<div class="tvfacts">' + facts.map(function(f){ return '<span class="badge">' + f + '</span>'; }).join('') + '</div>' +
+    '<div class="tvinfo">' + (x.info ? infoHtml(x.info, d, id) : '<div class="muted small">No details yet. Tap Edit to add steps, numbers or links.</div>') + '</div>' +
+    '<div class="btns"><button class="btn ghost" data-act="task-edit" data-v="' + id + '" data-day="' + d + '">Edit</button>' +
+    (x.done ? '<button class="btn" data-act="tv-done" data-v="' + id + '" data-day="' + d + '">Undo done</button>' :
+      '<button class="btn ghost" data-act="tv-start" data-v="' + id + '" data-day="' + d + '">' + (run ? '⏸ Pause' : '▶ Start') + '</button><button class="btn" data-act="tv-done" data-v="' + id + '" data-day="' + d + '">✓ Done</button>') + '</div>';
+  openSheet(h);
 }
 // tasks planned for later days: a short list so they are not forgotten until the day arrives
 function upcomingTasksHtml(){
@@ -3031,7 +3073,11 @@ function noteCard(n){
   var first = (n.text || '').split('\n')[0], title = (n.title || '').trim() || first.slice(0, 60) || 'Untitled';
   var body = (n.title || '').trim() ? (n.text || '') : (n.text || '').split('\n').slice(1).join('\n');
   return '<button class="card" style="display:block;width:100%;text-align:left;border:0;cursor:pointer" data-act="nt-open" data-id="' + n.id + '"><div class="row between"><div class="t ell">' + (n.pin ? '📌 ' : '') + esc(title) + '</div><span class="tiny muted">' + dShort(n.date || today()) + '</span></div>' +
-    (body.trim() ? '<div class="small muted" style="margin-top:4px;white-space:pre-wrap;max-height:3.9em;overflow:hidden">' + esc(body.trim().slice(0, 220)) + '</div>' : '') + '</button>';
+    (body.trim() ? '<div class="small muted" style="margin-top:4px;white-space:pre-wrap;max-height:3.9em;overflow:hidden">' + esc(body.trim().slice(0, 220)).replace(/^\s*[-*]\s*\[x\]\s*/gim, '☑ ').replace(/^\s*[-*]\s*(\[ \]\s*)?/gm, '☐ ') + '</div>' : '') +
+    (function(){ var cc = checkCount(n.text), b = [];
+      if (cc.n) b.push('<span class="badge' + (cc.done === cc.n ? ' good' : '') + '">☑ ' + cc.done + ' / ' + cc.n + '</span>');
+      if (n.remindAt && !n.remDone) b.push('<span class="badge">🔔 ' + remTxt(n.remindAt) + '</span>');
+      return b.length ? '<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">' + b.join('') + '</div>' : ''; })() + '</button>';
 }
 function notesListHtml(){
   var q = (S.nq || '').toLowerCase().trim();
@@ -3089,10 +3135,41 @@ function memoForm(n){
   n = n || {};
   openSheet(shead(n.id ? 'Edit note' : 'New note') +
     fld('Title (optional)', '<input id="nt-title" value="' + esc(n.title || '') + '" placeholder="Title">') +
-    fld('Note', '<textarea id="nt-text" rows="9" placeholder="Write anything…">' + esc(n.text || '') + '</textarea>') +
+    fld('Note', '<textarea id="nt-text" rows="9" placeholder="Write anything…  Start a line with - to make a checklist.">' + esc(n.text || '') + '</textarea>') +
+    '<div class="row" style="margin:-4px 0 10px"><button class="link" data-act="nt-line">☑ Add a checklist line</button></div>' +
+    fld('🔔 Remind me (optional)', '<input id="nt-remind" type="datetime-local" value="' + esc(n.remindAt || '') + '">') +
     '<label class="row" style="gap:8px;margin:8px 0"><input type="checkbox" id="nt-pin" style="width:auto"' + (n.pin ? ' checked' : '') + '> 📌 Pin to the top</label>' +
     '<input type="hidden" id="nt-id" value="' + (n.id || '') + '"><div class="btns">' + (n.id ? '<button class="btn bad" data-act="nt-del" data-id="' + n.id + '">Delete</button>' : '') + '<button class="btn" data-act="nt-save">Save</button></div>', n.id ? null : '#nt-text');
 }
+function remTxt(s){ if (!s) return ''; var d = s.slice(0, 10), tm = s.slice(11, 16); return (d === today() ? 'today' : d === addDays(today(), 1) ? 'tomorrow' : dShort(d)) + ' ' + clock12(tm); }
+// read view of a note: the text with tickable checklist lines, its reminder, and Edit / Make a task
+function noteView(id){
+  var n = notesAll().filter(function(x){ return x.id === id; })[0]; if (!n) return closeSheet();
+  var title = (n.title || '').trim() || (n.text || '').split('\n')[0].slice(0, 60) || 'Note', cc = checkCount(n.text);
+  var facts = ['📅 ' + dShort(n.date || today())]; if (n.pin) facts.push('📌 Pinned'); if (cc.n) facts.push('☑ ' + cc.done + ' / ' + cc.n);
+  if (n.remindAt) facts.push(n.remDone ? '🔔 Reminded ' + remTxt(n.remindAt) : '🔔 ' + remTxt(n.remindAt));
+  openSheet(shead(esc(title)) + '<div class="tvfacts">' + facts.map(function(f){ return '<span class="badge">' + f + '</span>'; }).join('') + '</div>' +
+    '<div class="tvinfo">' + (n.text ? infoHtml(n.text, '', n.id, 'nt-chk') : '<div class="muted small">Empty note.</div>') + '</div>' +
+    '<div class="btns"><button class="btn ghost" data-act="nt-edit" data-id="' + n.id + '">Edit</button><button class="btn" data-act="nt-totask" data-id="' + n.id + '">→ Make a task</button></div>');
+}
+// pick what becomes the task: the whole note (title as the task, text as its details) or one line
+function noteTaskPick(id){
+  var n = S.recs[id]; if (!n) return;
+  var lines = (n.text || '').split('\n').map(function(l, i){ return {i:i, t:l.replace(/^\s*[-*]\s*(\[( |x)\]\s*)?/i, '').trim(), done:/^\s*[-*]\s*\[x\]/i.test(l)}; }).filter(function(o){ return o.t && !o.done; }).slice(0, 15);
+  openSheet(shead('→ Make a task') + '<div class="small muted" style="margin:-4px 0 10px">Pick what to turn into a task. You can still change it before saving.</div>' +
+    '<button class="pickrow" data-act="nt-mk" data-id="' + id + '" data-n="all"><b>The whole note</b><span class="small muted">Title as the task, the rest as its details</span></button>' +
+    (lines.length ? '<div class="lbl">Or just one line</div>' + lines.map(function(o){ return '<button class="pickrow" data-act="nt-mk" data-id="' + id + '" data-n="' + o.i + '">' + esc(o.t) + '</button>'; }).join('') : ''));
+}
+// notes with a "remind me" time pop up once, when it comes (or the next time the app is open after it)
+function checkNoteReminders(){
+  if (!S.ready) return; var now = Date.now();
+  list('note').forEach(function(n){
+    if (!n.remindAt || n.remDone) return; var at = new Date(n.remindAt).getTime(); if (!(at <= now)) return;
+    var o = strip(S.recs[n.id]); o.remDone = true; put(n.id, o);
+    notify('📝 ' + ((n.title || '').trim() || (n.text || '').split('\n')[0].slice(0, 60) || 'Note'), (n.title ? (n.text || '').split('\n')[0].slice(0, 90) : '') || 'Growth Loop note reminder');
+  });
+}
+setInterval(checkNoteReminders, 30000); setTimeout(checkNoteReminders, 5000);
 // ---------- SKILLS: practice hours with levels (the 10,000-hour idea) ----------
 var LEVELS = [[0,'Starter'],[10,'Beginner'],[50,'Learner'],[100,'Practitioner'],[250,'Skilled'],[500,'Advanced'],[1000,'Expert'],[10000,'Master']];
 function skills(){ return list('skill').sort(function(a, b){ return (a.at || 0) - (b.at || 0); }); }
@@ -4357,11 +4434,11 @@ var A = {
     var g = tasksBySize(d), n = g[size].filter(function(y){ return y.id !== id; }).length;
     if (n >= TSIZE[size].max){ toast(TSIZE[size].name + ' is full for ' + (d === today() ? 'today' : dShort(d)) + ' (' + n + '/' + TSIZE[size].max + '). Pick another size or day.', 'warn'); return; }
     var old = id && from ? dayTasks(from).filter(function(y){ return y.id === id; })[0] : null;
-    var x = Object.assign({}, old || {id:uid(), done:false}, {text:text, size:size, est:+getChip('tfest') || 0}); delete x.top;
+    var x = Object.assign({}, old || {id:uid(), done:false}, {text:text, size:size, est:+getChip('tfest') || 0, info:val('tf-info').trim()}); delete x.top;
     // repeat: keep the rtask_ record in step with the task, or stop it
     var rep = getChip('tfrep') || '';
     if (rep){ var rid = x.rid && S.recs[x.rid] ? x.rid : 'rtask_' + uid(), ro = S.recs[rid] ? strip(S.recs[rid]) : {t:'rtask', start:d};
-      put(rid, Object.assign(ro, {text:text, size:size, est:x.est, rep:rep})); x.rid = rid; }
+      put(rid, Object.assign(ro, {text:text, size:size, est:x.est, info:x.info, rep:rep})); x.rid = rid; }
     else if (x.rid){ if (S.recs[x.rid]) del(x.rid); delete x.rid; }
     if (old && from !== d) saveTasks(from, dayTasks(from).filter(function(y){ return y.id !== id; }));
     var ts = dayTasks(d), i2 = ts.map(function(y){ return y.id; }).indexOf(x.id);
@@ -4389,14 +4466,36 @@ var A = {
   'add-rec':function(){ subForm({kind:'rec', per:'month', next:today(), cat:'bills', pay:'Cash', autoLog:true, remind:1, status:'active'}); },
   // notes
   'nseg':function(el){ S.nseg = el.dataset.v; render(); },
+  'task-view':function(el){ taskView(el.dataset.day || S.day, el.dataset.v); },
+  'tv-done':function(el){ closeSheet(); A['task-tog'](el); },
+  'tv-start':function(el){ closeSheet(); var d = el.dataset.day || S.day, x = dayTasks(d).filter(function(y){ return y.id === el.dataset.v; })[0]; if (x) A[x.runningSince ? 'task-pause' : 'task-start'](el); },
+  // tick a "- " line in a task's details: it is saved back as "- [x] …"
+  'ti-chk':function(el){
+    var d = el.dataset.day, id = el.dataset.v;
+    setTask(d, id, function(x){ x.info = toggleLine(x.info, +el.dataset.n); return x; });
+    taskView(d, id);
+  },
+  // notes: open shows the note (checklist tickable); edit, make a task, remind me
+  'nt-chk':function(el){ var id = el.dataset.v, r = S.recs[id]; if (!r) return; var o = strip(r); o.text = toggleLine(o.text, +el.dataset.n); put(id, o); noteView(id); },
+  'nt-edit':function(el){ var n = notesAll().filter(function(x){ return x.id === el.dataset.id; })[0]; if (n) memoForm(n); },
+  'nt-line':function(){ var a = $('#nt-text'); if (!a) return; a.value = a.value.replace(/\s*$/, '') + (a.value.trim() ? '\n' : '') + '- '; a.focus(); a.setSelectionRange(a.value.length, a.value.length); },
+  'nt-totask':function(el){ noteTaskPick(el.dataset.id); },
+  'nt-mk':function(el){
+    var r = S.recs[el.dataset.id]; if (!r) return; var title = (r.title || '').trim(), lines = (r.text || '').split('\n'), i = el.dataset.n;
+    var x = i === 'all' ? {text:title || lines[0].replace(/^\s*[-*]\s*(\[( |x)\]\s*)?/i, '').slice(0, 80), info:(title ? r.text : lines.slice(1).join('\n')).trim()}
+      : {text:lines[+i].replace(/^\s*[-*]\s*(\[( |x)\]\s*)?/i, '').trim().slice(0, 120), info:'From note: ' + (title || lines[0].slice(0, 60))};
+    taskForm({day:today(), x:x});
+  },
   'rtask-stop':function(el){ var r = S.recs[el.dataset.id]; if (!r || !confirm('Stop repeating "' + r.text + '"? Today\'s copy stays.')) return; del(el.dataset.id); toast('🔁 Stopped repeating'); },
   'go-tasks':function(){ if (sheetOpen) hideSheet(); S.tab = 'notes'; S.nseg = 'tasks'; S.enter = true; render(); window.scrollTo(0, 0); },  'nt-add':function(){ if (sheetOpen) hideSheet(); memoForm(); },
-  'nt-open':function(el){ var n = notesAll().filter(function(x){ return x.id === el.dataset.id; })[0]; if (n) memoForm(n); },
+  'nt-open':function(el){ noteView(el.dataset.id); },
   'nt-save':function(){
     var text = val('nt-text').trim(), title = val('nt-title').trim(); if (!text && !title){ toast('Write something first', 'warn'); return; }
-    var id = val('nt-id') || 'note_' + uid(), old = S.recs[id] || {};
-    put(id, {t:'note', title:title, text:text, pin:!!($('#nt-pin') && $('#nt-pin').checked), date:old.date || today()});
-    closeSheet(); toast('Note saved');
+    var id = val('nt-id') || 'note_' + uid(), old = S.recs[id] || {}, rem = val('nt-remind') || '';
+    put(id, {t:'note', title:title, text:text, pin:!!($('#nt-pin') && $('#nt-pin').checked), date:old.date || today(), at:old.at || Date.now(),
+      remindAt:rem, remDone:rem && rem === old.remindAt ? !!old.remDone : false});
+    closeSheet(); toast(rem && rem !== old.remindAt ? '🔔 Note saved · reminder ' + remTxt(rem) : 'Note saved');
+    if (rem && window.Notification && Notification.permission === 'default') try { Notification.requestPermission(); } catch (e) {}
   },
   'nt-del':function(el){ if (confirm('Delete this note?')){ del(el.dataset.id); closeSheet(); } },  // skills
   'add-skill':function(){ skillForm(); },
