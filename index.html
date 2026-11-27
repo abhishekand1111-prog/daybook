@@ -569,7 +569,24 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .pickrow:active{background:var(--card2)}
 .badge.good{background:var(--goodbg);color:var(--good)}/* ---------- task steps ---------- */
 .tvadd{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.tvadd input{flex:1;min-width:0}
-.tsteps{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:var(--info);background:var(--infobg);border-radius:99px;padding:1px 7px;vertical-align:1px}.tsteps.all{color:var(--good);background:var(--goodbg)}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tsteps{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:var(--info);background:var(--infobg);border-radius:99px;padding:1px 7px;vertical-align:1px}.tsteps.all{color:var(--good);background:var(--goodbg)}/* ---------- books: reading blocks, plan form, colour-coded library ---------- */
+.rblk{display:flex;align-items:center;gap:12px;padding:11px 12px;margin:8px 0 0;border-radius:16px;background:var(--card2);border-left:4px solid var(--line)}
+.rblk.s-now{border-left-color:var(--good);background:var(--goodbg)}.rblk.s-done{border-left-color:var(--good)}.rblk.s-late{border-left-color:var(--warn)}.rblk.s-later{border-left-color:var(--info)}
+.rblk.s-done .t{opacity:.6}
+.rbt{flex:none;width:58px;font-weight:800;font-size:13px;color:var(--ink)}
+.rbbar{height:5px;border-radius:99px;background:var(--chip);margin-top:6px;overflow:hidden}.rbbar i{display:block;height:100%;border-radius:99px;background:var(--good)}
+.rbok{flex:none;width:32px;height:32px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;font-weight:800}
+.rprow{background:var(--card2);border-radius:14px;padding:10px;margin:0 0 8px}.rprow select,.rprow input{min-height:38px}
+.rprow2{display:flex;align-items:center;gap:6px;margin-top:8px}.rprow2 .rp-time{width:104px}.rprow2 .rp-mins{width:52px;text-align:center}.rprow2 .rp-days{flex:1;min-width:0}
+.rp-bell{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);opacity:.35;cursor:pointer}.rp-bell.on{opacity:1;background:var(--accbg);border-color:transparent}
+.bkc{border:0;border-left:5px solid var(--line)}
+.bkspine{background:var(--chip)}
+.bk-reading{border-left-color:var(--good)}.bk-reading .bkspine{background:var(--goodbg)}.bk-reading .bkst{background:var(--goodbg);color:var(--good)}
+.bk-planned{border-left-color:var(--info)}.bk-planned .bkspine{background:var(--infobg)}.bk-planned .bkst{background:var(--infobg);color:var(--info)}
+.bk-want .bkst{background:var(--chip);color:var(--mute)}
+.bk-done{border-left-color:var(--warn);opacity:.85}.bk-done .bkspine{background:var(--warnbg)}.bk-done .bkst{background:var(--warnbg);color:var(--warn)}
+.bklegend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:var(--mute);margin:2px 2px 4px}
+.bk-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px;background:var(--line)}.bk-dot.bk-reading{background:var(--good)}.bk-dot.bk-planned{background:var(--info)}.bk-dot.bk-done{background:var(--warn)}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -584,7 +601,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <script>
 (function(){
 'use strict';
-var APP_VERSION = 'v48';
+var APP_VERSION = 'v49';
 
 // ---------- utils ----------
 function $(s, r){ return (r || document).querySelector(s); }
@@ -730,7 +747,7 @@ function guessCat(t){
 // ---------- state ----------
 var S = {
   authed:false, authChecked:false, ready:false, user:null, recs:{}, cfg:JSON.parse(JSON.stringify(DEFAULT_CFG)),
-  tab:'today', mseg:lsGet('db-mseg', 'overview'), bseg:'reading', iseg:'points', pday:'', rview:lsGet('db-rview', 'day'), sseg:'active', skind:lsGet('db-skind', 'score'), cal:ymOf(today()), year:+today().slice(0, 4), pseg:'goals', ryear:+today().slice(0, 4), focus:lsGet('db-focus', null),
+  tab:'today', mseg:lsGet('db-mseg', 'overview'), bseg:'today', iseg:'points', pday:'', rview:lsGet('db-rview', 'day'), sseg:'active', skind:lsGet('db-skind', 'score'), cal:ymOf(today()), year:+today().slice(0, 4), pseg:'goals', ryear:+today().slice(0, 4), focus:lsGet('db-focus', null),
   month:ymOf(today()), imonth:ymOf(today()), day:today(), q:'', fcat:'', synced:false, syncErr:'',
   timer:lsGet('db-timer', null), rolled:false, catTouched:false, enter:true, drawer:false
 };
@@ -830,7 +847,7 @@ function del(id){
 }
 function saveCfg(patch){
   var c = {};
-  ['cur','total','alertPct','budgets','cats','readMin','moveMin','moveDays','habits','waterGoal','glassMl','colaMax','sweetMax','freeze','pagesPerDay','workGoal','wdImported','wdImported2','tasksImported','reminders','tplWeek','wakeBy','bedBy','tileOrder','tileHide','rewards','todayHide','stepsGoal','outMax'].forEach(function(k){ c[k] = S.cfg[k]; });
+  ['cur','total','alertPct','budgets','cats','readMin','moveMin','moveDays','habits','waterGoal','glassMl','colaMax','sweetMax','freeze','pagesPerDay','workGoal','wdImported','wdImported2','tasksImported','reminders','tplWeek','wakeBy','bedBy','tileOrder','tileHide','rewards','todayHide','stepsGoal','outMax','readBlocks'].forEach(function(k){ c[k] = S.cfg[k]; });
   for (var k in patch) c[k] = patch[k];
   c.t = 'config';
   put('config', c);
@@ -2195,43 +2212,138 @@ function goalCard(g){
 
 // ---------- BOOKS ----------
 function booksHtml(){
-  var all = books(), h = topHtml('Books', streakTxt(readStreak(), 'reading') + ' · goal ' + S.cfg.readMin + ' min a day');
+  var all = books(), h = topHtml('Books', streakTxt(readStreak(), 'reading') + ' · goal ' + mins(S.cfg.readMin) + ' a day');
   h += timerHtml();
-  var t = today(), rm = readMinsOn(t), ws = weekStart(t);
-  var wk = []; for (var i = 0; i < 7; i++) wk.push(addDays(ws, i));
-  h += '<div class="card"><div class="row between"><div><div class="small muted">Read today</div><div class="mid">' + mins(rm) + ' <span class="small muted">/ ' + S.cfg.readMin + ' min</span></div></div>' +
-    '<div style="text-align:right"><div class="small muted">This week</div><div class="t">' + mins(sum(wk.map(readMinsOn))) + '</div></div></div>' + bar(rm / (S.cfg.readMin || 1) * 100) +
-    '<div class="week" style="margin-top:12px">' + wk.map(function(d){
-      var m = readMinsOn(d), cls = m >= S.cfg.readMin ? 'on' : m > 0 ? 'part' : '';
-      return '<div><div class="d">' + pd(d).toLocaleDateString('en-IN', {weekday:'narrow'}) + '</div><div class="dot ' + cls + (d === t ? ' today' : '') + '">' + (m || '') + '</div></div>';
-    }).join('') + '</div></div>';
-  var cnt = {reading:0, want:0, done:0}; all.forEach(function(b){ cnt[b.status] = (cnt[b.status] || 0) + 1; });
-  // three tabs, each with its own small switch underneath
-  var groups = [['reading', 'Reading', [['reading', 'Now · ' + cnt.reading], ['plan', 'Plan'], ['stats', 'Stats']]],
-    ['library', 'Library', [['want', 'Up next · ' + cnt.want], ['done', 'Finished · ' + cnt.done]]],
-    ['notes', 'Notes', [['bnotes', 'All book notes']]]];
+  // four tabs: Today (the reading plan), Library (every book, colour-coded), Stats, Notes
   if (S.bseg === 'learn' || S.bseg === 'quotes') S.bseg = 'bnotes';
+  if (S.bseg === 'plan') S.bseg = 'today';
+  var cnt = {reading:0, planned:0, want:0, done:0}; all.forEach(function(b){ cnt[bookState(b)]++; });
+  var groups = [['today', 'Today', [['today', 'Today']]],
+    ['library', 'Library', [['lib', 'All · ' + all.length], ['reading', 'Reading · ' + cnt.reading], ['planned', 'Planned · ' + cnt.planned], ['want', 'Up next · ' + cnt.want], ['done', 'Finished · ' + cnt.done]]],
+    ['stats', 'Stats', [['stats', 'Stats']]],
+    ['notes', 'Notes', [['bnotes', 'All book notes']]]];
   var grp = groups.filter(function(g){ return g[2].some(function(x){ return x[0] === S.bseg; }); })[0] || groups[0];
   h += '<div class="seg">' + groups.map(function(g){ return '<button class="' + (g === grp ? 'on' : '') + '" data-act="seg" data-name="bseg" data-v="' + g[2][0][0] + '">' + g[1] + '</button>'; }).join('') + '</div>';
-  h += '<div class="chips">' + grp[2].map(function(x){ return '<button class="chip ' + (x[0] === S.bseg ? 'on' : '') + '" data-act="seg" data-name="bseg" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
-  if (S.bseg === 'reading'){ h += todayPlanHtml(); h += recallHtml(); h += readInsightsHtml(); var qd = quoteOfDay(); if (qd) h += quoteCard(qd, true); }
-  if (S.bseg === 'plan') return h + readPlanHtml();
-  if (S.bseg === 'stats') return h + readStatsHtml();
+  if (grp[2].length > 1) h += '<div class="chips scroll">' + grp[2].map(function(x){ return '<button class="chip ' + (x[0] === S.bseg ? 'on' : '') + '" data-act="seg" data-name="bseg" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  if (grp === groups[0]) return h + readTodayHtml();
+  if (S.bseg === 'stats') return h + readWeekCard() + readInsightsHtml() + bookTimeHtml() + readStatsHtml();
   if (S.bseg === 'bnotes') return h + bookNotesHtml();
   if (S.bseg === 'learn') return h + learnedHtml();
   if (S.bseg === 'quotes') return h + quotesHtml();
-  // filter the shelves by category
-  var shelfCats = bookCats().filter(function(c){ return all.some(function(b){ return b.cat === c && b.status === S.bseg; }); });
-  if (shelfCats.length) h += '<div class="chips scroll">' + [['', 'All']].concat(shelfCats.map(function(c){ return [c, c]; })).map(function(o){ return '<button class="chip ' + ((S.bfCat || '') === o[0] ? 'on' : '') + '" data-act="bf-cat" data-v="' + esc(o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>';
-  var arr = all.filter(function(b){ return b.status === S.bseg && (!S.bfCat || b.cat === S.bfCat); }).sort(function(a, b){ return (b.lastRead || b.finished || '') > (a.lastRead || a.finished || '') ? 1 : -1; });
-  if (!arr.length) return h + '<div class="card">' + empty('📚', S.bseg === 'reading' ? 'What are you reading right now?' : S.bseg === 'want' ? 'Books you want to read next.' : 'Finished books show up here.', S.bseg !== 'done' ? '<button class="btn sm" data-act="add-book">Add a book</button>' : '') + '</div>';
-  return h + arr.map(bookCard).join('');
+  // library: one colour per state, filtered by state and category
+  var inSeg = function(b){ return S.bseg === 'lib' || bookState(b) === S.bseg; };
+  var shelfCats = bookCats().filter(function(c){ return all.some(function(b){ return b.cat === c && inSeg(b); }); });
+  if (shelfCats.length) h += '<div class="chips scroll">' + [['', 'All categories']].concat(shelfCats.map(function(c){ return [c, c]; })).map(function(o){ return '<button class="chip ' + ((S.bfCat || '') === o[0] ? 'on' : '') + '" data-act="bf-cat" data-v="' + esc(o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>';
+  var arr = all.filter(function(b){ return inSeg(b) && (!S.bfCat || b.cat === S.bfCat); }).sort(function(a, b){
+    return BSTATES.indexOf(bookState(a)) - BSTATES.indexOf(bookState(b)) || ((b.lastRead || b.finished || '') > (a.lastRead || a.finished || '') ? 1 : -1); });
+  if (!arr.length) return h + '<div class="card">' + empty('📚', {lib:'Add the books you read, plan to read, or have finished.', reading:'What are you reading right now?', planned:'Books with a time in your reading plan, or a start date, show here.', want:'Books you want to read next.', done:'Finished books show up here.'}[S.bseg] || '', S.bseg !== 'done' ? '<button class="btn sm" data-act="add-book">Add a book</button>' : '') + '</div>';
+  if (S.bseg !== 'lib') return h + arr.map(bookCard).join('');
+  return h + '<div class="bklegend">' + BSTATES.map(function(s){ return cnt[s] ? '<span class="bk-dot bk-' + s + '"></span>' + BSTATE_TXT[s][1] : ''; }).join('') + '</div>' +
+    BSTATES.map(function(s){ var a = arr.filter(function(b){ return bookState(b) === s; }); return a.length ? '<div class="sec">' + BSTATE_TXT[s][0] + ' ' + BSTATE_TXT[s][1] + '</div>' + a.map(bookCard).join('') : ''; }).join('');
 }
+// ---------- reading plan: a daily target split into timed blocks, one book each (cfg.readBlocks) ----------
+// a block: {id, bookId, time:'HH:MM', mins, days:'daily'|'wkday', remind}. Minutes read for a book today fill its blocks in time order.
+var BSTATES = ['reading', 'planned', 'want', 'done'];
+var BSTATE_TXT = {reading:['📖', 'Reading now'], planned:['📅', 'Planned'], want:['🕓', 'Up next'], done:['✓', 'Finished']};
+function readBlocks(){ return (S.cfg.readBlocks || []).filter(function(bl){ return S.recs[bl.bookId]; }); }
+function blockOn(bl, d){ var w = pd(d).getDay(); return bl.days !== 'wkday' || (w >= 1 && w <= 5); }
+function bookState(b){ return b.status === 'done' ? 'done' : b.status === 'reading' ? 'reading' : readBlocks().some(function(bl){ return bl.bookId === b.id; }) || b.planStart ? 'planned' : 'want'; }
+function bookMinsOn(id, d){ return sum(reads().filter(function(r){ return r.bookId === id && r.date === d; }), 'mins'); }
+function minOf(hhmm){ var p = String(hhmm || '0:0').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
+function blocksOn(d){
+  var left = {}, now = new Date(), nowM = now.getHours() * 60 + now.getMinutes(), isT = d === today();
+  return readBlocks().filter(function(bl){ return blockOn(bl, d); }).sort(function(a, b){ return minOf(a.time) - minOf(b.time); }).map(function(bl){
+    if (left[bl.bookId] == null) left[bl.bookId] = bookMinsOn(bl.bookId, d);
+    var got = Math.min(+bl.mins || 0, left[bl.bookId]), st = minOf(bl.time); left[bl.bookId] -= got;
+    var state = got >= bl.mins ? 'done' : !isT ? 'missed' : nowM < st ? 'later' : nowM <= st + (+bl.mins) + 30 ? 'now' : 'late';
+    return Object.assign({}, bl, {got:got, state:state});
+  });
+}
+function readWeekCard(){
+  var t = today(), rm = readMinsOn(t), ws = weekStart(t), g = S.cfg.readMin || 1, wk = []; for (var i = 0; i < 7; i++) wk.push(addDays(ws, i));
+  return '<div class="card"><div class="row between"><div><div class="small muted">Read today</div><div class="mid">' + mins(rm) + ' <span class="small muted">/ ' + mins(g) + '</span></div></div>' +
+    '<div style="text-align:right"><div class="small muted">This week</div><div class="t">' + mins(sum(wk.map(readMinsOn))) + '</div></div></div>' + bar(rm / g * 100) +
+    '<div class="week" style="margin-top:12px">' + wk.map(function(d){
+      var m = readMinsOn(d), cls = m >= g ? 'on' : m > 0 ? 'part' : '';
+      return '<div><div class="d">' + pd(d).toLocaleDateString('en-IN', {weekday:'narrow'}) + '</div><div class="dot ' + cls + (d === t ? ' today' : '') + '">' + (m || '') + '</div></div>';
+    }).join('') + '</div></div>';
+}
+// minutes per book over the last 30 days
+function bookTimeHtml(){
+  var from = addDays(today(), -29), by = {};
+  reads().forEach(function(r){ if (r.date >= from && S.recs[r.bookId]) by[r.bookId] = (by[r.bookId] || 0) + (+r.mins || 0); });
+  var ids = Object.keys(by).sort(function(a, b){ return by[b] - by[a]; }).slice(0, 6), mx = ids.length ? by[ids[0]] : 1;
+  if (!ids.length) return '';
+  return '<div class="card"><div class="h2">⏱ Time per book<span class="tiny muted">last 30 days</span></div>' + ids.map(function(id){
+    return '<div class="ptrow small"><div class="row between"><span class="ell">📘 ' + esc(S.recs[id].title) + '</span><b>' + mins(by[id]) + '</b></div><div class="rbbar"><i style="width:' + Math.round(by[id] / mx * 100) + '%"></i></div></div>'; }).join('') + '</div>';
+}
+function readTodayHtml(){
+  var t = today(), rm = readMinsOn(t), g = +S.cfg.readMin || 20, bl = blocksOn(t), all = readBlocks(), pct = Math.min(100, Math.round(rm / g * 100));
+  var planned = sum(all.filter(function(b){ return blockOn(b, t); }), 'mins'), next = bl.filter(function(b){ return b.state === 'now' || b.state === 'later'; })[0];
+  var h = '<div class="card hero soft"><div class="row" style="gap:16px">' + ring(pct, '<span>' + (rm >= 60 ? (Math.round(rm / 6) / 10) + 'h' : rm + 'm') + '</span>', 'of ' + mins(g)) +
+    '<div class="grow"><div class="mid">' + (rm >= g ? 'Target done 🔥' : mins(g - rm) + ' to go') + '</div>' +
+    '<div class="small muted">' + (all.length ? (next ? 'Next: ' + clock12(next.time) + ' · ' + esc(S.recs[next.bookId].title) : bl.length ? 'All of today\'s blocks are past.' : 'No blocks today.') : 'Make a plan to read every day.') + '</div>' +
+    '<button class="ptsline" data-act="rp-open">' + (all.length ? '✎ Edit reading plan' : '＋ Set up my reading plan') + '</button></div></div>' +
+    (all.length && planned !== g ? '<div class="small" style="margin-top:12px;color:var(--warn)">Your blocks add up to ' + mins(planned) + ', target is ' + mins(g) + '.</div>' : '') + '</div>';
+  if (!all.length) h += '<div class="card">' + empty('⏰', 'Split your daily reading into blocks: which book, at what time, for how long. You\'ll get a reminder for each.', '<button class="btn sm" data-act="rp-open">Set up my reading plan</button>') + '</div>';
+  else h += '<div class="card"><div class="h2">⏰ Today\'s blocks<span class="tiny muted">' + bl.filter(function(b){ return b.state === 'done'; }).length + ' / ' + bl.length + ' done</span></div>' + (bl.length ? bl.map(function(b){
+      var bk = S.recs[b.bookId], p = bookPlan(Object.assign({id:b.bookId}, bk)), pl = p ? planToday(bk, p) : '', run = S.timer && S.timer.bookId === b.bookId;
+      return '<div class="rblk s-' + b.state + '"><div class="rbt">' + clock12(b.time) + '</div><div class="grow" style="min-width:0"><div class="t ell">' + esc(bk.title) + '</div>' +
+        '<div class="small muted">' + b.got + ' / ' + b.mins + ' min' + (pl ? ' · ' + pl : '') + (b.remind !== false ? ' · 🔔' : '') + ({now:' · <b class="good">now</b>', late:' · <b class="warn">not read yet</b>'}[b.state] || '') + '</div>' +
+        '<div class="rbbar"><i style="width:' + Math.round(b.got / b.mins * 100) + '%"></i></div></div>' +
+        (b.state === 'done' ? '<span class="rbok">✓</span>' : run ? '<span class="badge good">Reading…</span>' : '<button class="btn sm" data-act="timer-start" data-id="' + b.bookId + '">▶ Start</button>') + '</div>';
+    }).join('') : '<div class="small muted">No blocks on ' + pd(t).toLocaleDateString('en-IN', {weekday:'long'}) + 's.</div>') +
+    '<div class="tiny muted" style="margin-top:8px">Read outside a block? Log it from the book; it still counts towards today.</div></div>';
+  // finish-by dates (page schedules) for books that have them
+  var dated = books().filter(function(b){ return bookPlan(b); });
+  h += '<button class="card mline1" data-act="rp-dates"><span class="em">📅</span><span class="grow"><b>Finish-by dates</b><br><span class="small muted">' + (dated.length ? dated.length + ' book' + (dated.length === 1 ? '' : 's') + ' with a page schedule' : 'Pick a finish date and get pages to read each day') + '</span></span><span class="muted">›</span></button>';
+  h += recallHtml(); var qd = quoteOfDay(); if (qd) h += quoteCard(qd, true);
+  return h;
+}
+// the plan form: daily target + blocks (book, time, minutes, days, reminder)
+function rpRow(bl, opts){
+  bl = bl || {}; return '<div class="rprow" data-id="' + (bl.id || uid()) + '"><select class="rp-book">' + opts.map(function(b){ return '<option value="' + b.id + '"' + (b.id === bl.bookId ? ' selected' : '') + '>📘 ' + esc(b.title) + '</option>'; }).join('') + '</select>' +
+    '<div class="rprow2"><input type="time" class="rp-time" value="' + esc(bl.time || '07:00') + '"><input class="rp-mins" inputmode="numeric" value="' + (bl.mins || 30) + '" aria-label="Minutes"><span class="tiny muted">min</span>' +
+    '<select class="rp-days"><option value="daily">Every day</option><option value="wkday"' + (bl.days === 'wkday' ? ' selected' : '') + '>Mon–Fri</option></select>' +
+    '<button type="button" class="rp-bell' + (bl.remind === false ? '' : ' on') + '" data-act="rp-bell" aria-label="Reminder">🔔</button><button type="button" class="tdel" data-act="rp-del" aria-label="Remove">×</button></div></div>';
+}
+function rpOpts(){ return books().filter(function(b){ return b.status !== 'done'; }).sort(function(a, b){ return (a.status === 'reading' ? 0 : 1) - (b.status === 'reading' ? 0 : 1); }); }
+function rpSheet(){
+  var opts = rpOpts(), g = +S.cfg.readMin || 20;
+  if (!opts.length){ openSheet(shead('Reading plan') + empty('📚', 'Add a book first, then plan when you\'ll read it.', '<button class="btn sm" data-act="add-book">Add a book</button>')); return; }
+  var bls = S.cfg.readBlocks && S.cfg.readBlocks.length ? S.cfg.readBlocks : [{bookId:opts[0].id, time:'07:00', mins:g}];
+  openSheet(shead('⏰ Reading plan') +
+    '<div class="lbl">Daily target</div><div class="row" style="gap:8px;flex-wrap:wrap"><input id="rp-tgt" inputmode="numeric" value="' + g + '" style="width:80px;text-align:center"><span class="small muted">min a day</span>' +
+      [30, 60, 90, 120, 180].map(function(m){ return '<button type="button" class="chip" data-act="rp-tq" data-v="' + m + '">' + (m < 60 ? m + 'm' : m / 60 + 'h') + '</button>'; }).join('') + '</div>' +
+    '<div class="lblrow"><span class="lbl">Blocks</span><button type="button" class="link" data-act="rp-add">＋ Add a block</button></div>' +
+    '<div id="rp-rows">' + bls.map(function(b){ return rpRow(b, opts); }).join('') + '</div>' +
+    '<div id="rp-sum" class="small" style="margin:10px 0 14px"></div>' +
+    '<div class="btns">' + (S.cfg.readBlocks && S.cfg.readBlocks.length ? '<button class="btn ghost" data-act="rp-clear">Clear plan</button>' : '') + '<button class="btn" data-act="rp-save">Save plan</button></div>');
+  rpSum();
+}
+function rpSum(){
+  var el = $('#rp-sum'); if (!el) return; var tg = +num(val('rp-tgt')) || 0, tot = 0;
+  $$('#rp-rows .rp-mins').forEach(function(i){ tot += +num(i.value) || 0; });
+  el.innerHTML = tot === tg ? '<span class="good">✓ Blocks add up to your ' + mins(tg) + ' target</span>' : '<span style="color:var(--warn)">Blocks add up to ' + mins(tot) + ' · target ' + mins(tg) + (tot < tg ? ' (' + mins(tg - tot) + ' short)' : ' (' + mins(tot - tg) + ' over)') + '</span>';
+}
+document.addEventListener('input', function(e){ if (e.target && (e.target.id === 'rp-tgt' || (e.target.classList && e.target.classList.contains('rp-mins')))) rpSum(); });
+// a reminder at each block's time (once a day, only if that block isn't done yet)
+function checkReadBlocks(){
+  if (!S.ready) return; var t = today(), now = new Date(), nowM = now.getHours() * 60 + now.getMinutes(), fired = lsGet('db-rb-fired', {});
+  blocksOn(t).forEach(function(b){
+    if (b.remind === false || b.state === 'done') return; var st = minOf(b.time), key = b.id + '@' + t;
+    if (nowM >= st && nowM - st <= 30 && !fired[key]){ fired[key] = 1; lsSet('db-rb-fired', fired); notify('📖 Time to read', S.recs[b.bookId].title + ' · ' + b.mins + ' min'); }
+  });
+}
+setInterval(checkReadBlocks, 30000);
 function bookCard(b){
-  var tot = sum(reads().filter(function(r){ return r.bookId === b.id; }), 'mins');
-  return '<button class="card" style="display:block;width:100%;text-align:left;border:0;cursor:pointer" data-act="book" data-id="' + b.id + '"><div class="row"><div class="em" style="width:42px;height:54px;border-radius:8px;background:var(--chip);display:grid;place-items:center;font-size:22px">📘</div>' +
+  var tot = sum(reads().filter(function(r){ return r.bookId === b.id; }), 'mins'), st = bookState(b);
+  // a state colour on the spine and a badge: reading (green), planned (blue, with its time or start date), up next (grey), finished (gold)
+  var bl = st === 'planned' ? readBlocks().filter(function(x){ return x.bookId === b.id; }).sort(function(x, y){ return minOf(x.time) - minOf(y.time); })[0] : null;
+  var sb = st === 'planned' ? '📅 ' + (bl ? clock12(bl.time) + (bl.days === 'wkday' ? ' Mon–Fri' : ' daily') : 'Starts ' + dShort(b.planStart)) : BSTATE_TXT[st][0] + ' ' + BSTATE_TXT[st][1];
+  return '<button class="card bkc bk-' + st + '" style="display:block;width:100%;text-align:left;cursor:pointer" data-act="book" data-id="' + b.id + '"><div class="row"><div class="em bkspine" style="width:42px;height:54px;border-radius:8px;display:grid;place-items:center;font-size:22px">📘</div>' +
     '<div class="grow"><div class="t">' + esc(b.title) + '</div><div class="small muted">' + esc(b.author || '') + (b.author && tot ? ' · ' : '') + (tot ? mins(tot) + ' read' : '') + '</div>' +
-    '<div class="bmeta"><span class="badge">' + BMODES[bookMode(b)][0] + ' ' + BMODES[bookMode(b)][1] + '</span>' + (b.cat ? '<span class="badge info">' + esc(b.cat) + '</span>' : '') + (bookMode(b) === 'sections' && (b.sections || []).length ? '<span class="badge">' + secDone(b) + '/' + b.sections.length + ' sections</span>' : '') + '</div>' +
+    '<div class="bmeta"><span class="badge bkst">' + sb + '</span><span class="badge">' + BMODES[bookMode(b)][0] + ' ' + BMODES[bookMode(b)][1] + '</span>' + (b.cat ? '<span class="badge info">' + esc(b.cat) + '</span>' : '') + (bookMode(b) === 'sections' && (b.sections || []).length ? '<span class="badge">' + secDone(b) + '/' + b.sections.length + ' sections</span>' : '') + '</div>' +
     (b.status === 'reading' && b.pages && bookMode(b) !== 'sections' ? '<div class="small">Page ' + (b.page || 0) + ' of ' + b.pages + '</div>' : '') +
     (b.status === 'done' && b.finished ? '<div class="small good">Finished ' + dShort(b.finished) + '</div>' : '') + '</div>' +
     (b.status === 'reading' && b.pages && bookMode(b) !== 'sections' ? '<div class="t">' + bookPct(b) + '%</div>' : '') + '</div>' +
@@ -5128,6 +5240,24 @@ var A = {
     S.timer = null; lsDel('db-timer'); render();
     readForm({bookId:t.bookId, mins:m});
   },
+  // reading plan
+  'rp-open':function(){ rpSheet(); },
+  'rp-dates':function(){ openSheet(shead('📅 Finish-by dates') + readPlanHtml()); },
+  'rp-tq':function(el){ var i = $('#rp-tgt'); if (i){ i.value = el.dataset.v; rpSum(); } },
+  'rp-add':function(){ var box = $('#rp-rows'), opts = rpOpts(); if (!box) return; var last = $$('#rp-rows .rprow').pop(), tm = last ? last.querySelector('.rp-time').value : '07:00';
+    var nm = Math.min(23 * 60 + 30, minOf(tm) + 120), d = document.createElement('div'); d.innerHTML = rpRow({time:pad(Math.floor(nm / 60)) + ':' + pad(nm % 60), mins:30, bookId:(opts[Math.min(opts.length - 1, $$('#rp-rows .rprow').length)] || opts[0]).id}, opts);
+    box.appendChild(d.firstChild); rpSum(); },
+  'rp-bell':function(el){ el.classList.toggle('on'); },
+  'rp-del':function(el){ var r = el.closest('.rprow'); if (r) r.remove(); rpSum(); },
+  'rp-save':function(){
+    var tg = Math.max(5, Math.round(+num(val('rp-tgt')) || 0)), bls = [];
+    $$('#rp-rows .rprow').forEach(function(r){ var m = Math.round(+num(r.querySelector('.rp-mins').value) || 0), tm = r.querySelector('.rp-time').value, bk = r.querySelector('.rp-book').value;
+      if (bk && tm && m > 0) bls.push({id:r.dataset.id, bookId:bk, time:tm, mins:m, days:r.querySelector('.rp-days').value, remind:r.querySelector('.rp-bell').classList.contains('on')}); });
+    saveCfg({readMin:tg, readBlocks:bls}); closeSheet(); S.bseg = 'today'; render();
+    toast('⏰ Reading plan saved · ' + bls.length + ' block' + (bls.length === 1 ? '' : 's') + ' · ' + mins(tg) + ' a day');
+    if (bls.some(function(b){ return b.remind; }) && window.Notification && Notification.permission === 'default') try { Notification.requestPermission(); } catch (e) {}
+  },
+  'rp-clear':function(){ if (!confirm('Clear your reading plan? Your target stays.')) return; saveCfg({readBlocks:[]}); closeSheet(); toast('Reading plan cleared'); },
   'timer-cancel':function(){ if (confirm('Discard this reading timer?')){ S.timer = null; lsDel('db-timer'); render(); } },
 
   // workouts
