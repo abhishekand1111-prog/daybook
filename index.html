@@ -567,7 +567,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .tichk.on span{background:var(--good);border-color:var(--good)}.tichk.on{color:var(--mute);text-decoration:line-through}/* ---------- note → task picker ---------- */
 .pickrow{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 14px;margin:0 0 8px;font:inherit;color:inherit;cursor:pointer}
 .pickrow:active{background:var(--card2)}
-.badge.good{background:var(--goodbg);color:var(--good)}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.badge.good{background:var(--goodbg);color:var(--good)}/* ---------- task steps ---------- */
+.tvadd{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.tvadd input{flex:1;min-width:0}
+.tsteps{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:var(--info);background:var(--infobg);border-radius:99px;padding:1px 7px;vertical-align:1px}.tsteps.all{color:var(--good);background:var(--goodbg)}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -582,7 +584,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <script>
 (function(){
 'use strict';
-var APP_VERSION = 'v47';
+var APP_VERSION = 'v48';
 
 // ---------- utils ----------
 function $(s, r){ return (r || document).querySelector(s); }
@@ -2968,7 +2970,7 @@ function taskRow(x, d){
   var run = !!x.runningSince, sp = taskSpent(x), over = x.est && sp > x.est * 60000;
   return '<div class="ptask' + (x.done ? ' done' : '') + (run ? ' running' : '') + '"><button class="tick-box" data-act="task-tog" data-v="' + x.id + '" data-day="' + d + '" aria-label="Done">' + (x.done ? '✓' : '') + '</button>' +
     // just the heading here; details, where it came from and the rest open in the task's info sheet
-    '<button class="grow tl tedit2" data-act="task-view" data-v="' + x.id + '" data-day="' + d + '">' + (x.rid ? '<span class="trep" title="Repeats">🔁</span>' : '') + esc(x.text) + (x.info ? '<span class="tinfo" title="Has details">ⓘ</span>' : '') +
+    '<button class="grow tl tedit2" data-act="task-view" data-v="' + x.id + '" data-day="' + d + '">' + (x.rid ? '<span class="trep" title="Repeats">🔁</span>' : '') + esc(x.text) + (function(){ var cc = checkCount(x.info); return cc.n ? '<span class="tsteps' + (cc.done === cc.n ? ' all' : '') + '">☑ ' + cc.done + '/' + cc.n + '</span>' : x.info ? '<span class="tinfo" title="Has details">ⓘ</span>' : ''; })() +
       (sp || x.est ? '<span class="tt' + (run ? ' on' : '') + (over ? ' over' : '') + '">⏱ ' + (sp ? tickSpan(x) : '0m') + (x.est ? ' / ' + estTxt(x.est) : '') + '</span>' : '') + '</button>' +
     (x.done ? '' : '<button class="tplay' + (run ? ' on' : '') + '" data-act="' + (run ? 'task-pause' : 'task-start') + '" data-v="' + x.id + '" data-day="' + d + '" aria-label="' + (run ? 'Pause' : 'Start timer') + '">' + (run ? '⏸' : '▶') + '</button>') +
     '<button class="tdel" data-act="task-del" data-v="' + x.id + '" data-day="' + d + '" aria-label="Delete">×</button></div>';
@@ -2994,7 +2996,8 @@ function taskForm(o){
   var x = o.x || {}, d = o.day || today(), size = x.id ? tSize(x) : o.size || freeSize(d), t = today(), g = tasksBySize(d);
   var h = shead(x.id ? 'Edit task' : 'New task') +
     fld('Task', '<input id="tf-text" value="' + esc(x.text || '') + '" placeholder="What needs doing? (keep it short)" enterkeyhint="done">') +
-    fld('Details (optional)', '<textarea id="tf-info" rows="4" placeholder="Steps, phone numbers, links, anything that helps. Start a line with - for a checklist.">' + esc(x.info || '') + '</textarea>') +
+    fld('Details & steps (optional)', '<textarea id="tf-info" rows="4" placeholder="Notes, phone numbers, links…">' + esc(x.info || '') + '</textarea>') +
+    '<div class="row" style="margin:-4px 0 10px"><button type="button" class="link" data-act="tf-step">☑ Add a step</button><span class="tiny muted">Steps can be ticked off one by one</span></div>' +
     '<div class="lbl">Size</div><div class="chips" data-name="tfsize">' + TORDER.map(function(k){
       var n = g[k].filter(function(y){ return y.id !== x.id; }).length;
       return '<button type="button" class="chip' + (k === size ? ' on' : '') + '" data-act="chip" data-v="' + k + '">' + TSIZE[k].ic + ' ' + TSIZE[k].name + ' <span class="muted">' + n + '/' + TSIZE[k].max + '</span></button>';
@@ -3033,7 +3036,8 @@ function taskView(d, id){
   var facts = [TSIZE[k].ic + ' ' + TSIZE[k].name, d === today() ? 'Today' : d === addDays(today(), 1) ? 'Tomorrow' : dShort(d)];
   if (rp) facts.push('🔁 ' + REPS[rp.rep]); if (x.from) facts.push('from ' + dShort(x.from)); if (x.est) facts.push('est ' + estTxt(x.est)); if (sp) facts.push('⏱ ' + hm(sp) + ' spent');
   var h = shead(esc(x.text)) + '<div class="tvfacts">' + facts.map(function(f){ return '<span class="badge">' + f + '</span>'; }).join('') + '</div>' +
-    '<div class="tvinfo">' + (x.info ? infoHtml(x.info, d, id) : '<div class="muted small">No details yet. Tap Edit to add steps, numbers or links.</div>') + '</div>' +
+    '<div class="tvinfo">' + (x.info ? infoHtml(x.info, d, id) : '<div class="muted small">No details or steps yet.</div>') +
+      '<div class="tvadd"><input id="tv-step" placeholder="＋ Add a step" enterkeyhint="done" data-v="' + id + '" data-day="' + d + '"><button class="btn sm" data-act="tv-step" data-v="' + id + '" data-day="' + d + '">Add</button></div></div>' +
     '<div class="btns"><button class="btn ghost" data-act="task-edit" data-v="' + id + '" data-day="' + d + '">Edit</button>' +
     (x.done ? '<button class="btn" data-act="tv-done" data-v="' + id + '" data-day="' + d + '">Undo done</button>' :
       '<button class="btn ghost" data-act="tv-start" data-v="' + id + '" data-day="' + d + '">' + (run ? '⏸ Pause' : '▶ Start') + '</button><button class="btn" data-act="tv-done" data-v="' + id + '" data-day="' + d + '">✓ Done</button>') + '</div>';
@@ -3131,6 +3135,7 @@ document.addEventListener('input', function(e){
   if (e.target && e.target.id === 'bnq'){ S.bnq = e.target.value; var bl = $('#bnlist'); if (bl) bl.innerHTML = bookNotesList(allBookNotes(), S.bnKind || '', S.bnCat || '', S.bnq.toLowerCase().trim()); }
   if (e.target && e.target.id === 'nq'){ S.nq = e.target.value; var l = $('#nlist'); if (l) l.innerHTML = notesListHtml(); }
 });
+document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target && e.target.id === 'tv-step'){ e.preventDefault(); var b = document.querySelector('[data-act="tv-step"]'); if (b) b.click(); } });
 function memoForm(n){
   n = n || {};
   openSheet(shead(n.id ? 'Edit note' : 'New note') +
@@ -4467,6 +4472,10 @@ var A = {
   // notes
   'nseg':function(el){ S.nseg = el.dataset.v; render(); },
   'task-view':function(el){ taskView(el.dataset.day || S.day, el.dataset.v); },
+  // steps: one more "- " line in the task's details, typed right in the info sheet (or added in the form)
+  'tv-step':function(el){ var f = $('#tv-step'), s = f ? f.value.trim() : ''; if (!s){ if (f) f.focus(); return; } var d = el.dataset.day, id = el.dataset.v;
+    setTask(d, id, function(x){ x.info = ((x.info || '').replace(/\s*$/, '') + ((x.info || '').trim() ? '\n' : '') + '- ' + s); return x; }); taskView(d, id); setTimeout(function(){ var g = $('#tv-step'); if (g) g.focus(); }, 50); },
+  'tf-step':function(){ var a = $('#tf-info'); if (!a) return; a.value = a.value.replace(/\s*$/, '') + (a.value.trim() ? '\n' : '') + '- '; a.focus(); a.setSelectionRange(a.value.length, a.value.length); },
   'tv-done':function(el){ closeSheet(); A['task-tog'](el); },
   'tv-start':function(el){ closeSheet(); var d = el.dataset.day || S.day, x = dayTasks(d).filter(function(y){ return y.id === el.dataset.v; })[0]; if (x) A[x.runningSince ? 'task-pause' : 'task-start'](el); },
   // tick a "- " line in a task's details: it is saved back as "- [x] …"
