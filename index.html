@@ -263,6 +263,8 @@ button.b{border:0;background:none;padding:0;font:inherit;cursor:pointer}
 .kg{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--mute)}
 .kg i{font-style:normal;width:100%;max-width:40px;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--chip);color:var(--mute)}
 .kg.ok i{background:var(--good);color:#fff}.kg.now i{background:var(--accbg);color:var(--acc);outline:2px solid var(--acc);outline-offset:-2px;font-size:10.5px}.kg.fut i{background:transparent;border:1.5px dashed var(--line)}
+.mt3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 8px}.mt3>div{background:var(--card2);border-radius:14px;padding:9px 11px}.mt3 b{display:block;font-family:var(--disp);font-size:22px;font-weight:800;line-height:1.1}.mt3 b.bad{color:var(--bad)}.mt3 span{font-size:11px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.mbar{height:6px;border-radius:6px;background:var(--chip);overflow:hidden;margin:0 0 8px}.mbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:6px}
 .mline1{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;cursor:pointer;font:inherit;color:inherit;padding:12px 16px}.mline1 .em{font-size:22px}
 .tgrp{margin:6px 0 10px}.tglbl{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin:0 0 2px}
 .tgrp.g-big .tglbl span:first-child{color:var(--acc)}.tgrp.g-big .ptask .tl{font-weight:700}
@@ -587,6 +589,46 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .bk-done{border-left-color:var(--warn);opacity:.85}.bk-done .bkspine{background:var(--warnbg)}.bk-done .bkst{background:var(--warnbg);color:var(--warn)}
 .bklegend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:var(--mute);margin:2px 2px 4px}
 .bk-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px;background:var(--line)}.bk-dot.bk-reading{background:var(--good)}.bk-dot.bk-planned{background:var(--info)}.bk-dot.bk-done{background:var(--warn)}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---------- v52 refresh: soft glow, glass bars, hairline cards ---------- */
+:root{--glow1:rgba(232,49,140,.10);--glow2:rgba(109,74,255,.08);--hair:rgba(43,43,46,.06);--glass:rgba(246,246,247,.78);
+  --shadow:0 1px 1px rgba(43,43,46,.03),0 6px 16px rgba(43,43,46,.05),0 18px 40px rgba(43,43,46,.04)}
+:root[data-theme="dark"]{--glow1:rgba(255,79,163,.10);--glow2:rgba(167,139,250,.08);--hair:rgba(255,255,255,.06);--glass:rgba(17,17,19,.72)}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"]{--glow1:rgba(255,79,163,.10);--glow2:rgba(167,139,250,.08);--hair:rgba(255,255,255,.06);--glass:rgba(17,17,19,.72)}}
+body{background:radial-gradient(900px 420px at 110% -10%,var(--glow1),transparent 60%),radial-gradient(700px 380px at -20% 0%,var(--glow2),transparent 60%),var(--bg);background-attachment:fixed}
+.top{background:var(--glass);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px)}
+.top.scrolled{box-shadow:0 1px 0 var(--hair)}
+.card{border-radius:24px;border:1px solid var(--hair)}
+.card.hero:not(.soft){border:0}
+.h2{font-size:16px;font-weight:800;letter-spacing:-.005em}
+.item .em,.em{background:linear-gradient(145deg,var(--accbg),var(--card2));border-radius:14px}
+/* Today hero: pink to violet wash, bolder tiles */
+.card.hero.soft{background:radial-gradient(120% 90% at 100% 0%,var(--accbg) 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,var(--infobg) 0%,transparent 60%),var(--card);border:1px solid var(--hair);border-radius:28px}
+.soft .htile{border-color:var(--hair);box-shadow:0 2px 6px rgba(43,43,46,.04);transition:transform .15s var(--ease),background-color .2s,box-shadow .2s}
+.soft .htile.done{background:linear-gradient(160deg,var(--goodbg),var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--good) 45%,transparent)}
+.tplfocus{font-size:13px;font-weight:600;line-height:1.4;margin:-4px 0 14px;padding:9px 12px;border-radius:14px;background:var(--card);border:1px dashed color-mix(in srgb,var(--acc) 45%,transparent)}
+/* quick buttons: one colour each */
+.quick button{border:1px solid var(--hair);border-radius:20px}
+.quick button:nth-child(1) span{background:linear-gradient(145deg,#ffe2ef,#ffd0e6)}
+.quick button:nth-child(2) span{background:linear-gradient(145deg,#e9e4ff,#ddd5ff)}
+.quick button:nth-child(3) span{background:linear-gradient(145deg,#dcfce7,#c8f5d8)}
+.quick button:nth-child(4) span{background:linear-gradient(145deg,#fff1d6,#ffe6b3)}
+:root[data-theme="dark"] .quick button span{background:var(--card2)!important}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"] .quick button span{background:var(--card2)!important}}
+/* floating glass bottom bar with an active pill */
+.bnav{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);max-width:540px;margin:0 auto;border-radius:24px;border:1px solid var(--hair);background:var(--glass);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.bnav button{border-radius:18px;padding:7px 0}
+.bnav button.on{background:var(--accbg)}
+.fab{bottom:calc(env(safe-area-inset-bottom) + 92px)}
+.lpill{bottom:calc(env(safe-area-inset-bottom) + 84px)}
+body.haspill .fab{bottom:calc(env(safe-area-inset-bottom) + 146px)}
+/* Watch dates */
+.wrow{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border-radius:16px;margin:0 0 8px;border:1px solid transparent}
+.wrow:last-child{margin-bottom:0}
+.wrow.w-watch{background:var(--warnbg);border-color:color-mix(in srgb,var(--warn) 25%,transparent)}
+.wrow.w-chance{background:var(--goodbg);border-color:color-mix(in srgb,var(--good) 25%,transparent)}
+.wem{font-size:20px;line-height:1.2;flex:none}
+.wwhen{font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-top:1px}
+.w-watch .wwhen{color:var(--warn)}.w-chance .wwhen{color:var(--good)}
 </style>
 </head>
 <body>
@@ -601,7 +643,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <script>
 (function(){
 'use strict';
-var APP_VERSION = 'v49';
+var APP_VERSION = 'v52';
 
 // ---------- utils ----------
 function $(s, r){ return (r || document).querySelector(s); }
@@ -826,6 +868,12 @@ function dataArrived(){
   if (!S.rolled && S.synced){ S.rolled = true; rollSubs(); }
   if (S.synced && S.user && S.user.uid){ importDrWorkdays(S.user.uid); importDrTasks(S.user.uid); }
   if (S.synced && S.carried !== today()) setTimeout(carryTasks, 300);
+  // one-time: add the three daily non-negotiables (fixed ids, so two phones can't add them twice)
+  if (S.synced && !cfg.dailyThree){
+    var have3 = cfg.habits.map(function(h){ return h.id; });
+    var add3 = DAILY_THREE.filter(function(h){ return have3.indexOf(h.id) < 0; }).map(function(h){ return Object.assign({}, h, {since:today()}); });
+    setTimeout(function(){ saveCfg({habits:(S.cfg.habits || []).concat(add3), dailyThree:true}); }, 200);
+  }
   // the Matches feature was removed: clear any of its records left in the account
   if (S.synced) Object.keys(S.recs).forEach(function(k){ var r = S.recs[k]; if (r && (r.t === 'match' || r.t === 'msess')) del(k); });
   if (S.synced) setTimeout(function(){ snapTake(false); }, 4000);
@@ -847,7 +895,7 @@ function del(id){
 }
 function saveCfg(patch){
   var c = {};
-  ['cur','total','alertPct','budgets','cats','readMin','moveMin','moveDays','habits','waterGoal','glassMl','colaMax','sweetMax','freeze','pagesPerDay','workGoal','wdImported','wdImported2','tasksImported','reminders','tplWeek','wakeBy','bedBy','tileOrder','tileHide','rewards','todayHide','stepsGoal','outMax','readBlocks'].forEach(function(k){ c[k] = S.cfg[k]; });
+  ['cur','total','alertPct','budgets','cats','readMin','moveMin','moveDays','habits','waterGoal','glassMl','colaMax','sweetMax','freeze','pagesPerDay','workGoal','wdImported','wdImported2','tasksImported','reminders','tplWeek','wakeBy','bedBy','tileOrder','tileHide','rewards','todayHide','stepsGoal','outMax','readBlocks','dailyThree'].forEach(function(k){ c[k] = S.cfg[k]; });
   for (var k in patch) c[k] = patch[k];
   c.t = 'config';
   put('config', c);
@@ -1052,6 +1100,11 @@ function dayChecks(d, raw){
 // still earns points. Skip keys are check keys and streak ids (habits = every custom habit).
 var TEMPLATES = {
   normal:{name:'Normal day', emoji:'📅', desc:'All your goals as usual', skip:{}},
+  // work days: the shape of the day you're actually working
+  content:{name:'Content day', emoji:'🎬', work:1, desc:'Shoot, edit and post. Reading and skills can wait', skip:{read:1, skills:1}, focus:'Shoot first, admin later. Batch 2–3 pieces and post one before noon.'},
+  client:{name:'Client day', emoji:'🤝', work:1, desc:'Calls, audits and follow-ups. Focus blocks and skills can wait', skip:{focus:1, skills:1}, focus:'Every call ends with a next step. Log each ask.'},
+  build:{name:'Build day', emoji:'🛠️', work:1, desc:'Deep work on systems and automations. All goals as usual', skip:{}, focus:'One 90-minute block with the phone in another room.'},
+  minimum:{name:'Minimum day', emoji:'🪫', desc:'A hard day: only the daily three count. Every other streak waits', skip:{read:1, move:1, work:1, focus:1, skills:1, spend:1, nospend:1, top:1, habits:1, score:1, wake:1, bed:1}, keep:{h_sweat:1, h_shipask:1, h_plantmr:1}, focus:'One story, one DM, 10 push-ups. Never zero.'},
   gym:{name:'Gym day', emoji:'🏋️', desc:'Move goal doubled', skip:{}, move:2},
   rest:{name:'Rest day', emoji:'🛋️', desc:'No move goal. Your move streak waits', skip:{move:1}},
   off:{name:'Day off', emoji:'🏖️', desc:'No work or focus goals', skip:{work:1, focus:1}},
@@ -1060,7 +1113,7 @@ var TEMPLATES = {
 };
 function tplId(d){ var v = dayRec(d).tpl; if (v && TEMPLATES[v]) return v; var w = (S.cfg.tplWeek || {})[pd(d).getDay()]; return w && TEMPLATES[w] ? w : 'normal'; }
 function tplOf(d){ return TEMPLATES[tplId(d)]; }
-function tplSkips(d, key){ var s = tplOf(d).skip; return !!(s[key] || (s.habits && key.indexOf('h_') === 0)); }
+function tplSkips(d, key){ var tp = tplOf(d), s = tp.skip; if (tp.keep && tp.keep[key]) return false; return !!(s[key] || (s.habits && key.indexOf('h_') === 0)); }
 function moveGoal(d){ return (+S.cfg.moveMin || 1) * (tplOf(d).move || 1); }
 // ---------- quick feedback: points pop, undo, long-press, swipe ----------
 // a small "+5" floats up from the tile that changed the day's points
@@ -1755,7 +1808,7 @@ function todayHtml(){
   var pt = pointsOn(d), lv = levelOf(pointsTotal()), al = streakStats(kindById('allin'));
   var dos = checks.filter(function(c){ return !c.lim; }), lims = checks.filter(function(c){ return c.lim; });
   var tp = tplOf(d), tpid = tplId(d);
-  h += '<div class="card hero soft"><button class="tplchip' + (tpid !== 'normal' ? ' set' : '') + '" data-act="tpl-open">' + tp.emoji + ' ' + tp.name + (tpid !== 'normal' ? ' · ' + esc(tp.desc.split('.')[0]) : '') + ' <b>▾</b></button><div class="row" style="gap:16px">' + ring(pct, '<span class="' + (pt.total < 0 ? 'neg' : '') + '">' + ptsTxt(pt.total) + '</span>', 'pts ' + (d === t ? 'today' : 'that day')) +
+  h += '<div class="card hero soft"><button class="tplchip' + (tpid !== 'normal' ? ' set' : '') + '" data-act="tpl-open">' + tp.emoji + ' ' + tp.name + (tpid !== 'normal' && !tp.focus ? ' · ' + esc(tp.desc.split('.')[0]) : '') + ' <b>▾</b></button>' + (tp.focus ? '<div class="tplfocus">🎯 ' + esc(tp.focus) + '</div>' : '') + '<div class="row" style="gap:16px">' + ring(pct, '<span class="' + (pt.total < 0 ? 'neg' : '') + '">' + ptsTxt(pt.total) + '</span>', 'pts ' + (d === t ? 'today' : 'that day')) +
     '<div class="grow"><div class="mid">' + done + ' of ' + checks.length + ' done</div><div class="small muted">' +
     (pct >= 100 ? 'Full day. Well played. 🔥' : d === t && hi < 12 && dayActive(addDays(t, -1)) ? 'Yesterday ' + ptsTxt(pointsOn(addDays(t, -1)).total) + ' pts · beat it today' : pct >= 60 ? 'Good going, keep it up.' : d === t ? 'Tap a tile when it\'s done.' : 'How that day went.') + '</div>' +
     '<button class="ptsline" data-act="go-points">Level ' + lv.lv + (al.cur ? ' · 🏆 ' + al.cur + '-day all-in' : '') + ' · points ›</button></div></div>' +
@@ -1781,6 +1834,9 @@ function todayHtml(){
   // every section below can be hidden from "Customize Today" (S.cfg.todayHide)
   var hid = S.cfg.todayHide || {};
   function on(k){ return !hid[k]; }
+
+  // windows you're in right now or that start within a week (Watch dates)
+  if (d === t && on('watch')) h += watchTodayHtml();
 
   // the reason to show up: this week's chain of good days and the streaks you'd lose today
   if (d === t && on('chain')) h += keepGoingHtml();
@@ -1809,15 +1865,11 @@ function todayHtml(){
       '<button data-act="quick"><span>＋</span>More</button></div>';
   }
 
+  // Money: the day's spending and the bills coming up, right on Today
+  if (on('money')) h += moneyTodayHtml(d);
+
   // Day review (the + / − / → table); in the evening it moves up under the tiles instead
   if (!evening && on('review')) h += reviewCard(d, true);
-
-  // Money: one line, the detail lives on the Money screen
-  if (on('money')){
-    var spentDay = sum(exps().filter(function(e){ return e.date === d; }), 'amt'), up = d === t ? upcomingSubs(3) : [];
-    h += '<button class="card mline1" data-act="tab" data-v="money"><span class="em">💸</span><span class="grow"><b>' + money(spentDay, 0) + '</b> <span class="muted">spent ' + (d === t ? 'today' : 'that day') + '</span>' +
-      (+S.cfg.total > 0 ? '<br><span class="tiny muted">' + money(S.cfg.total - sum(monthExps(ymOf(t)), 'amt'), 0) + ' left this month' + (up.length ? ' · 🔁 ' + up.length + ' renewal' + (up.length === 1 ? '' : 's') + ' in 3 days' : '') + '</span>' : '') + '</span><span class="chev">›</span></button>';
-  }
   if (d === t && on('backup')){
     var lastDl = lsGet('db-lastdl', 0);
     if (Object.keys(S.recs).length > 20 && Date.now() - lastDl > 7 * 864e5) h += '<button class="alert info" style="width:100%;border:0;text-align:left;cursor:pointer" data-act="backup">💾<div><b>Weekly backup:</b> tap to save a copy of your data to this phone' + (lastDl ? ' (last one ' + dShort(iso(new Date(lastDl))) + ')' : '') + '.</div></button>';
@@ -1983,7 +2035,7 @@ function keepGoingHtml(){
 // ---------- Customize Today: hide any section ----------
 var TODAY_SECTIONS = [['live', '● Live now', 'Running timers and your work check-in'], ['chain', '🔥 Keep it going', 'This week\'s good days and streaks at risk'], ['highlights', '✨ Highlights', 'Personal bests and milestones'], ['loop', '🔁 The Loop', 'Your day as one timeline'],
   ['evening', '🌙 Close your day', 'The evening card after 8 pm'], ['mymeds', '💊 Your doses', 'Medicines and supplements still to take'], ['dogs', '🐕 Dogs today', 'Meals fed, medicines due, vet visits'], ['planner', '🗒️ Plan for the day', 'Today\'s tasks'],
-  ['quick', '⚡ Quick buttons', 'Expense · Note · Task · More'], ['review', '📋 Day review', 'The + − → table'], ['money', '💸 Money line', 'Spent today and left this month'], ['backup', '💾 Backup reminder', 'The weekly backup card']];
+  ['quick', '⚡ Quick buttons', 'Expense · Note · Task · More'], ['review', '📋 Day review', 'The + − → table'], ['money', '💸 Money', 'Spending and bills due this week'], ['watch', '🗓 Watch dates', 'Windows to use or to be careful in'], ['backup', '💾 Backup reminder', 'The weekly backup card']];
 function todaySheet(){
   var hid = S.cfg.todayHide || {};
   openSheet(shead('Customize Today') + '<div class="small muted" style="margin:-4px 0 10px">Hide what you don\'t use. The tiles card always stays; edit it with ✎ Edit tiles.</div>' +
@@ -2158,6 +2210,87 @@ function fillExpList(){
     h += '<div class="sec row between"><span>' + dayLabel(d) + '</span><span>' + money(sum(groups[d], 'amt')) + '</span></div><div class="card" style="padding:4px 16px">' + groups[d].map(expItem).join('') + '</div>';
   });
   el.innerHTML = h;
+}
+// ---------- WATCH DATES ----------
+// Dated windows (watch_ records {from, to, title, emoji, kind 'chance'|'watch', tip}): "use this" or "be careful".
+// Today shows the ones you're in and the ones starting within 7 days; a notification fires at 8 am on the start day and 2 days before.
+function watches(){ return list('watch').sort(function(a, b){ return a.from < b.from ? -1 : a.from > b.from ? 1 : (a.to < b.to ? -1 : 1); }); }
+function watchNow(){
+  var t = today(), soon = addDays(t, 7);
+  return watches().filter(function(w){ return (w.from <= t && (w.to || w.from) >= t) || (w.from > t && w.from <= soon); });
+}
+function watchWhen(w){
+  var t = today(), to = w.to || w.from, dl = diffDays(t, to);
+  if (w.from > t){ var n = diffDays(t, w.from); return 'starts ' + (n === 1 ? 'tomorrow' : 'in ' + n + ' days') + ' · ' + dShort(w.from); }
+  if (to === t) return 'last day today';
+  return 'until ' + dShort(to) + ' · ' + dl + ' day' + (dl === 1 ? '' : 's') + ' left';
+}
+function watchRow(w, mng){
+  return '<div class="wrow ' + (w.kind === 'chance' ? 'w-chance' : 'w-watch') + '"><span class="wem">' + esc(w.emoji || (w.kind === 'chance' ? '✨' : '⚠️')) + '</span><div class="grow"><div class="t">' + esc(w.title) + '</div>' +
+    '<div class="tiny wwhen">' + (mng ? esc(dShort(w.from) + (w.to && w.to !== w.from ? ' → ' + dShort(w.to) : '')) : esc(watchWhen(w))) + '</div>' + (w.tip ? '<div class="small" style="margin-top:3px">' + esc(w.tip) + '</div>' : '') + '</div>' +
+    (mng ? '<button class="tdel" data-act="watch-del" data-v="' + w.id + '" aria-label="Delete">×</button>' : '') + '</div>';
+}
+function watchTodayHtml(){
+  var ws = watchNow(); if (!ws.length) return '';
+  return '<div class="card"><div class="h2">🗓 Right now<button class="link" data-act="watch-open">All dates ›</button></div>' + ws.map(function(w){ return watchRow(w); }).join('') + '</div>';
+}
+function watchSheet(){
+  var t = today(), all = watches(), past = all.filter(function(w){ return (w.to || w.from) < t; }), cur = all.filter(function(w){ return (w.to || w.from) >= t; });
+  openSheet(shead('🗓 Watch dates') + '<div class="small muted" style="margin:-4px 0 10px">Windows to use ✨ or be careful in ⚠️. Today shows them while they run and a week before they start.</div>' +
+    (cur.length ? cur.map(function(w){ return watchRow(w, true); }).join('') : '<div class="small muted">No dates yet. Add one below, or restore a dates file from Settings.</div>') +
+    (past.length ? '<div class="tiny muted" style="margin-top:8px">' + past.length + ' past window' + (past.length === 1 ? '' : 's') + ' hidden</div>' : '') +
+    '<div class="sec">Add a window</div>' +
+    '<div class="row" style="gap:8px">' + fld('Icon', '<input id="w-emoji" maxlength="4" placeholder="⚠️" style="width:64px;text-align:center">') + '<div class="grow">' + fld('What', '<input id="w-title" placeholder="Mars retrograde, launch week…">') + '</div></div>' +
+    '<div class="two">' + fld('From', '<input id="w-from" type="date" value="' + t + '">') + fld('To', '<input id="w-to" type="date" value="' + t + '">') + '</div>' +
+    chips('wkind', [['watch','⚠️ Be careful'],['chance','✨ Use it']], 'watch') +
+    fld('What to do', '<input id="w-tip" placeholder="No big buys. Pause before replying.">') +
+    '<div class="btns"><button class="btn" data-act="watch-save">Add</button><button class="btn ghost" data-act="watch-ics">📅 Add to phone calendar</button></div>');
+}
+function watchIcs(){
+  var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  var ev = watches().filter(function(w){ return (w.to || w.from) >= today(); }).map(function(w){
+    var txt = function(s){ return String(s || '').replace(/[,;\\]/g, ' ').replace(/\n/g, ' '); };
+    return ['BEGIN:VEVENT','UID:watch-' + w.id + '@daybook','DTSTAMP:' + stamp,'DTSTART;VALUE=DATE:' + w.from.replace(/-/g, ''),'DTEND;VALUE=DATE:' + addDays(w.to || w.from, 1).replace(/-/g, ''),
+      'SUMMARY:' + (w.emoji || '') + ' ' + txt(w.title),'DESCRIPTION:' + txt(w.tip),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:' + txt(w.title),'TRIGGER:PT8H','END:VALARM','END:VEVENT'].join('\r\n');
+  });
+  if (!ev.length){ toast('No upcoming dates to add', 'warn'); return; }
+  download('growth-loop-watch-dates.ics', ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Growth Loop//Watch dates//EN'].concat(ev, ['END:VCALENDAR']).join('\r\n'), 'text/calendar');
+}
+function checkWatch(){
+  if (!S.ready || new Date().getHours() < 8) return;
+  var t = today(), soon = addDays(t, 2), fired = lsGet('db-watch-fired', {});
+  watches().forEach(function(w){
+    var key = w.id + '_' + t;
+    if (fired[key]) return;
+    if (w.from === t){ fired[key] = 1; notify((w.emoji ? w.emoji + ' ' : '') + w.title + ' starts today', w.tip || ''); }
+    else if (w.from === soon){ fired[key] = 1; notify((w.emoji ? w.emoji + ' ' : '') + w.title + ' in 2 days', w.tip || ''); }
+  });
+  lsSet('db-watch-fired', fired);
+}
+setInterval(checkWatch, 30000);
+// Today's Money card: spent today / this month / left, the day's expenses, and bills due in the next 7 days (overdue first)
+function moneyTodayHtml(d){
+  var t = today(), dayE = exps().filter(function(e){ return e.date === d; }).sort(byDateDesc), spentDay = sum(dayE, 'amt');
+  var ym = ymOf(d), spentMon = sum(monthExps(ym), 'amt'), total = +S.cfg.total || 0;
+  var h = '<div class="card"><div class="h2">💸 Money<button class="link" data-act="tab" data-v="money">Open ›</button></div>' +
+    '<div class="mt3"><div><b>' + money(spentDay, 0) + '</b><span>' + (d === t ? 'today' : 'that day') + '</span></div><div><b>' + money(spentMon, 0) + '</b><span>this month</span></div>' +
+    (total > 0 ? '<div><b class="' + (total - spentMon < 0 ? 'bad' : '') + '">' + money(total - spentMon, 0) + '</b><span>left</span></div>' : '') + '</div>';
+  if (total > 0){ var pct = Math.min(100, Math.round(spentMon / total * 100)); h += '<div class="mbar"><i style="width:' + pct + '%' + (pct >= 90 ? ';background:var(--bad,#d33)' : '') + '"></i></div>'; }
+  h += dayE.length ? dayE.slice(0, 4).map(expItem).join('') + (dayE.length > 4 ? '<button class="link" data-act="tab" data-v="money">+ ' + (dayE.length - 4) + ' more</button>' : '')
+    : '<div class="small muted" style="padding:6px 0">No spending logged ' + (d === t ? 'yet today' : 'that day') + '.</div>';
+  if (d === t){
+    var bills = upcomingSubs(7);
+    if (bills.length){
+      h += '<div class="lbl" style="margin-top:12px">🔔 Bills in the next 7 days · ' + money(sum(bills, 'amt'), 0) + '</div>' +
+        bills.slice(0, 5).map(function(s){
+          var due = s.next <= t;
+          return '<div class="row" style="gap:8px;align-items:center"><div class="grow">' + subItem(s) + '</div>' +
+            (due ? '<button class="btn sm" data-act="sub-paid" data-id="' + s.id + '">✓ Paid</button>' : '') + '</div>';
+        }).join('') + (bills.length > 5 ? '<button class="link" data-act="go-bills">+ ' + (bills.length - 5) + ' more bills</button>' : '');
+    }
+    h += '<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="add-exp">+ Expense</button><button class="btn sm ghost" data-act="go-bills">Bills</button></div>';
+  }
+  return h + '</div>';
 }
 function subItem(s){
   var st = subState(s);
@@ -4322,10 +4455,13 @@ function tplSheet(){
   var d = S.day, tm = addDays(d, 1), wd = pd(d).getDay(), wdName = pd(d).toLocaleDateString('en-IN', {weekday:'long'}), wk = (S.cfg.tplWeek || {})[wd] || '';
   function row(day){
     var cur = tplId(day);
-    return Object.keys(TEMPLATES).map(function(id){
+    function it(id){
       var x = TEMPLATES[id];
       return '<button class="item' + (id === cur ? ' tplon' : '') + '" data-act="tpl-set" data-day="' + day + '" data-v="' + id + '"><div class="em">' + x.emoji + '</div><div class="grow"><div class="t">' + x.name + '</div><div class="small muted">' + esc(x.desc) + '</div></div>' + (id === cur ? '<b class="good">✓</b>' : '') + '</button>';
-    }).join('');
+    }
+    var ids = Object.keys(TEMPLATES);
+    return '<div class="tiny muted" style="margin:8px 0 2px">WORK DAYS</div>' + ids.filter(function(id){ return TEMPLATES[id].work; }).map(it).join('') +
+      '<div class="tiny muted" style="margin:12px 0 2px">OTHER DAYS</div>' + ids.filter(function(id){ return !TEMPLATES[id].work; }).map(it).join('');
   }
   var h = shead('Day type') + '<div class="lbl">' + esc(dayLabel(d)) + ' · ' + esc(dShort(d)) + '</div>' + row(d) +
     '<div class="lbl" style="margin-top:14px">Tomorrow · ' + esc(dShort(tm)) + '</div><div class="chips">' + Object.keys(TEMPLATES).map(function(id){
@@ -4395,15 +4531,22 @@ function settingsSheet(){
     }).join('') +
     '<button class="btn sm" style="margin-top:8px" data-act="habit-edit" data-v="">+ Add a habit</button>' +
     '<div class="sec">Look</div>' + chips('theme', [['auto','Auto'],['light','Light'],['dark','Dark']], theme) +
-    '<div class="sec">Reminders & privacy</div><div class="btns" style="margin-bottom:8px"><button class="btn ghost" data-act="reminders">🔔 Reminders (' + reminders().filter(function(r){ return !r.off; }).length + ')</button><button class="btn ghost" data-act="lock">🔒 App lock' + (lockCfg() ? ' · on' : '') + '</button></div>' +
+    '<div class="sec">Reminders & privacy</div><div class="btns" style="margin-bottom:8px"><button class="btn ghost" data-act="reminders">🔔 Reminders (' + reminders().filter(function(r){ return !r.off; }).length + ')</button><button class="btn ghost" data-act="watch-open">🗓 Watch dates (' + watches().filter(function(w){ return (w.to || w.from) >= today(); }).length + ')</button><button class="btn ghost" data-act="lock">🔒 App lock' + (lockCfg() ? ' · on' : '') + '</button></div>' +
     '<div class="sec">Backup</div><div class="btns" style="margin-bottom:8px"><button class="btn ghost" data-act="backup">⬇ Download backup</button><button class="btn ghost" data-act="restore">⬆ Restore</button></div>' +
     '<button class="btn ghost block" style="margin-bottom:8px" data-act="snaps">💾 Weekly snapshots on this phone</button>' +
     '<input type="file" id="restore-file" accept="application/json,.json" hidden>' +
     '<p class="tiny muted" style="text-align:center;margin-top:14px">∞ ' + APP_VERSION + '</p>';
   openSheet(h);
 }
+// the three daily non-negotiables (added once on every account; can be edited or removed like any tile)
+var DAILY_THREE = [
+  {id:'sweat', emoji:'🔥', name:'Sweat 20 min', kind:'reach', target:20, unit:'min'},
+  {id:'shipask', emoji:'🚀', name:'Ship + Ask before noon', kind:'yes', target:0, unit:''},
+  {id:'plantmr', emoji:'🌙', name:'Plan tomorrow', kind:'yes', target:0, unit:''}
+];
 // ready-made tiles for "+ Add a tile"; the goal can be changed before saving
 var TILE_PRESETS = [
+  {emoji:'🔥', name:'Sweat 20 min', kind:'reach', target:20, unit:'min'}, {emoji:'🚀', name:'Ship + Ask before noon', kind:'yes'}, {emoji:'🌙', name:'Plan tomorrow', kind:'yes'},
   {emoji:'👣', name:'Steps', kind:'reach', target:10000, unit:'steps'}, {emoji:'🧘', name:'Meditate', kind:'reach', target:10, unit:'min'},
   {emoji:'💪', name:'Push-ups', kind:'reach', target:50, unit:'reps'}, {emoji:'🤸', name:'Stretch', kind:'reach', target:10, unit:'min'},
   {emoji:'🏃', name:'Run', kind:'reach', target:3, unit:'km'}, {emoji:'🗣️', name:'Language practice', kind:'reach', target:15, unit:'min'},
@@ -4925,6 +5068,19 @@ var A = {
   rview:function(el){ S.rview = el.dataset.v; lsSet('db-rview', S.rview); render(); },
   'go-points':function(){ S.tab = 'stats'; S.iseg = 'points'; S.pday = today(); lsSet('db-tab', 'stats'); S.enter = true; render(); window.scrollTo(0, 0); },
   pday:function(el){ S.pday = el.dataset.v; render(); },
+  'watch-open':function(){ watchSheet(); },
+  'watch-ics':function(){ watchIcs(); },
+  'watch-del':function(el){ var w = S.recs[el.dataset.v]; if (!w || !confirm('Delete "' + w.title + '"?')) return; del(el.dataset.v); setTimeout(watchSheet, 0); toast('Deleted'); },
+  'watch-save':function(){
+    var title = val('w-title').trim(), from = val('w-from'), to = val('w-to') || from;
+    if (!title){ toast('Name the window', 'warn'); return; }
+    if (!from){ toast('Pick a start date', 'warn'); return; }
+    if (to < from) to = from;
+    var kind = getChip('wkind') || 'watch';
+    put('watch_' + uid(), {t:'watch', title:title, from:from, to:to, kind:kind, emoji:val('w-emoji').trim() || (kind === 'chance' ? '✨' : '⚠️'), tip:val('w-tip').trim()});
+    setTimeout(watchSheet, 0); toast('Added');
+  },
+  'go-bills':function(){ S.tab = 'money'; S.mseg = 'subs'; lsSet('db-mseg', 'subs'); lsSet('db-tab', 'money'); S.enter = true; render(); window.scrollTo(0, 0); },
   'go-intake':function(){ S.tab = 'intake'; lsSet('db-tab', 'intake'); S.enter = true; render(); window.scrollTo(0, 0); },
   intake:function(el){
     var k = el.dataset.k, d = el.dataset.day || S.day, step = +el.dataset.v, c = S.cfg;
