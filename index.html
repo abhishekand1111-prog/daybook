@@ -629,6 +629,30 @@ body.haspill .fab{bottom:calc(env(safe-area-inset-bottom) + 146px)}
 .wem{font-size:20px;line-height:1.2;flex:none}
 .wwhen{font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-top:1px}
 .w-watch .wwhen{color:var(--warn)}.w-chance .wwhen{color:var(--good)}
+/* Year timeline */
+.yline{font-family:var(--disp);font-size:25px;font-weight:800;line-height:1.12;margin:6px 0 10px;letter-spacing:.005em}
+.ycount{display:flex;flex-wrap:wrap;gap:8px}.ycount span{font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:99px}
+.ycount .w-chance{background:var(--goodbg);color:var(--good)}.ycount .w-watch{background:var(--warnbg);color:var(--warn)}
+.yphases{display:grid;gap:8px;margin-top:14px}.yphases div{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:9px 12px}
+.yphases b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}.yphases span{font-size:13.5px;font-weight:600}
+.gantt{display:flex;flex-direction:column;gap:5px}
+.gmon{display:grid;grid-template-columns:repeat(12,1fr);margin-left:38%;font-size:10.5px;font-weight:700;color:var(--mute);text-align:center}
+.grow-row{display:flex;align-items:center;gap:8px;border:0;background:none;padding:3px 0;cursor:pointer;text-align:left;width:100%;font:inherit}
+.grow-row.past{opacity:.45}
+.gl{flex:0 0 38%;min-width:0;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtrack{position:relative;flex:1;height:22px;display:grid;grid-template-columns:repeat(12,1fr);background:var(--card2);border-radius:7px;overflow:hidden}
+.gtrack i{border-left:1px solid var(--hair)}.gtrack i:first-child{border-left:0}
+.gbar{position:absolute;top:4px;bottom:4px;border-radius:5px}
+.gbar.w-chance{background:linear-gradient(90deg,#22c55e,#4ade80)}.gbar.w-watch{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.grow-row.now .gl{color:var(--acc)}.grow-row.now .gl::before{content:'● ';font-size:9px;vertical-align:2px}
+.gtrack u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--acc);text-decoration:none}
+.ymonth.past{opacity:.55}.ymonth.cur{border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+.ynow{font-size:11px;font-weight:700;background:var(--accbg);color:var(--acc);border-radius:99px;padding:2px 8px;margin-left:6px}
+.em.w-chance{background:var(--goodbg)}.em.w-watch{background:var(--warnbg)}
+.wvhead{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;margin-bottom:4px}
+.wvhead.w-chance{background:var(--goodbg)}.wvhead.w-watch{background:var(--warnbg)}
+.wvhead b{font-size:14px}.wvhead.w-chance b{color:var(--good)}.wvhead.w-watch b{color:var(--warn)}.wvhead span{font-size:13px}
+.wlist{margin:0;padding-left:20px;font-size:14px;line-height:1.55}.wlist li{margin:2px 0}
 </style>
 </head>
 <body>
@@ -643,7 +667,7 @@ body.haspill .fab{bottom:calc(env(safe-area-inset-bottom) + 146px)}
 <script>
 (function(){
 'use strict';
-var APP_VERSION = 'v52';
+var APP_VERSION = 'v53';
 
 // ---------- utils ----------
 function $(s, r){ return (r || document).querySelector(s); }
@@ -704,6 +728,7 @@ var ICON = {
   books:'<path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20v-5"/>',
   fit:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>',
   stats:'<path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/>',
+  year:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M7 13h6M10 17h7"/>',
   menu:'<path d="M4 7h16M4 12h10M4 17h16"/>',
   intake:'<path d="M6 3v7a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M8 12v9M16 21V3c-2 1-3 4-3 8h3"/>',
   dogs:'<circle cx="5.5" cy="10" r="1.8"/><circle cx="9" cy="5.5" r="1.8"/><circle cx="15" cy="5.5" r="1.8"/><circle cx="18.5" cy="10" r="1.8"/><path d="M7.5 17c0-2.8 2-5 4.5-5s4.5 2.2 4.5 5c0 1.7-1.2 2.5-2.4 2.5-.9 0-1.3-.6-2.1-.6s-1.2.6-2.1.6c-1.2 0-2.4-.8-2.4-2.5z"/>',
@@ -1647,7 +1672,7 @@ function render(){
   if (!S.authed){ app.innerHTML = authHtml(); return; }
   if (!S.ready){ app.innerHTML = '<div class="load">Loading your data…</div>'; return; }
   var ae = document.activeElement, keep = ae && ae.id === 'q' ? {v:ae.value, s:ae.selectionStart} : null;
-  var body = S.tab === 'money' ? moneyHtml() : S.tab === 'books' ? booksHtml() : S.tab === 'fit' ? fitHtml() : S.tab === 'stats' ? statsHtml() : S.tab === 'intake' ? mealsHtml() : S.tab === 'dogs' ? dogsHtml() : S.tab === 'meds' ? medsHtml() : S.tab === 'mood' ? moodPage() : S.tab === 'plan' ? planHtml() : S.tab === 'work' ? workHtml() : S.tab === 'skills' ? skillsHtml() : S.tab === 'notes' ? notesHtml() : todayHtml();
+  var body = S.tab === 'money' ? moneyHtml() : S.tab === 'books' ? booksHtml() : S.tab === 'fit' ? fitHtml() : S.tab === 'stats' ? statsHtml() : S.tab === 'intake' ? mealsHtml() : S.tab === 'dogs' ? dogsHtml() : S.tab === 'meds' ? medsHtml() : S.tab === 'mood' ? moodPage() : S.tab === 'plan' ? planHtml() : S.tab === 'work' ? workHtml() : S.tab === 'skills' ? skillsHtml() : S.tab === 'notes' ? notesHtml() : S.tab === 'year' ? yearHtml() : todayHtml();
   app.innerHTML = '<div class="wrap' + (S.enter ? ' enter' : '') + '">' + bannerHtml() + subNavHtml() + body + '</div>' + drawerHtml() + fabHtml() + livePillHtml() + bnavHtml();
   document.body.classList.toggle('haspill', !!$('.lpill'));
   if (S.tab === 'money' && S.mseg === 'exp') fillExpList();
@@ -1722,6 +1747,7 @@ function drawerHtml(){
     ['fit', 'Health', streakTxt(moveStreak(), 'move') + (dayRec(t).mood ? ' · ' + MOODS[dayRec(t).mood - 1] : ''), ['fit', 'mood']],
     ['#', 'Progress'],
     ['stats', 'Progress', 'Level ' + levelOf(pointsTotal()).lv + (top && top[1] ? ' · 🔥 ' + top[1] + '-day ' + top[0].name.toLowerCase() : ' · points & streaks')],
+    ['year', 'Year timeline', (function(){ var n = watches().filter(function(w){ return watchState(w) === 'now'; }), x = watches().filter(function(w){ return watchState(w) === 'next'; })[0]; return n.length ? (n[0].emoji || '') + ' ' + esc(n[0].title) + (n.length > 1 ? ' +' + (n.length - 1) : '') : x ? 'Next: ' + esc(x.title) + ' · ' + dShort(x.from) : 'Windows to use and to watch'; })()],
     ['#', 'Money'],
     ['money', 'Money', money(sum(monthExps(ym), 'amt'), 0) + ' this month']
   ];
@@ -1744,7 +1770,7 @@ function bnavHtml(){
     return '<button class="' + (S.tab === x[0] ? 'on' : '') + '" data-act="tab" data-v="' + x[0] + '">' + svg(x[0]) + (live ? '<i class="bdot"></i>' : '') + '<span>' + x[1] + '</span></button>';
   }).join('') + '<button class="' + (more ? 'on' : '') + '" data-act="drawer">' + svg('menu') + '<span>' + (more ? esc(TAB_NAMES[S.tab] || 'More') : 'More') + '</span></button></nav>';
 }
-var TAB_NAMES = {meds:'Meds', dogs:'Dogs', today:'Today', money:'Money', stats:'Progress', work:'Work day', books:'Books', fit:'Fitness', intake:'Meals', mood:'Mood', skills:'Skills', plan:'Year plan', notes:'Tasks & notes'};
+var TAB_NAMES = {meds:'Meds', dogs:'Dogs', today:'Today', money:'Money', stats:'Progress', work:'Work day', books:'Books', fit:'Fitness', intake:'Meals', mood:'Mood', skills:'Skills', plan:'Year plan', notes:'Tasks & notes', year:'Year timeline'};
 function fabHtml(){
   var a = '', extra = '', label = '';
   // screens whose main action isn't "add a record" get a labelled button instead of a bare +
@@ -2226,13 +2252,83 @@ function watchWhen(w){
   return 'until ' + dShort(to) + ' · ' + dl + ' day' + (dl === 1 ? '' : 's') + ' left';
 }
 function watchRow(w, mng){
-  return '<div class="wrow ' + (w.kind === 'chance' ? 'w-chance' : 'w-watch') + '"><span class="wem">' + esc(w.emoji || (w.kind === 'chance' ? '✨' : '⚠️')) + '</span><div class="grow"><div class="t">' + esc(w.title) + '</div>' +
+  return '<div class="wrow ' + (w.kind === 'chance' ? 'w-chance' : 'w-watch') + '"' + (mng ? '' : ' data-act="watch-view" data-v="' + w.id + '" style="cursor:pointer"') + '><span class="wem">' + esc(w.emoji || (w.kind === 'chance' ? '✨' : '⚠️')) + '</span><div class="grow"><div class="t">' + esc(w.title) + '</div>' +
     '<div class="tiny wwhen">' + (mng ? esc(dShort(w.from) + (w.to && w.to !== w.from ? ' → ' + dShort(w.to) : '')) : esc(watchWhen(w))) + '</div>' + (w.tip ? '<div class="small" style="margin-top:3px">' + esc(w.tip) + '</div>' : '') + '</div>' +
     (mng ? '<button class="tdel" data-act="watch-del" data-v="' + w.id + '" aria-label="Delete">×</button>' : '') + '</div>';
 }
 function watchTodayHtml(){
   var ws = watchNow(); if (!ws.length) return '';
-  return '<div class="card"><div class="h2">🗓 Right now<button class="link" data-act="watch-open">All dates ›</button></div>' + ws.map(function(w){ return watchRow(w); }).join('') + '</div>';
+  return '<div class="card"><div class="h2">🗓 Right now<button class="link" data-act="tab" data-v="year">Year timeline ›</button></div>' + ws.map(function(w){ return watchRow(w); }).join('') + '</div>';
+}
+// ---------- YEAR TIMELINE: every window on a 12-month chart, then month by month ----------
+// Optional extra fields on a watch_ record: area ('Money'|'Career'|'Love'|'Health'|'Content'|'Mind'), why (text), dos [..], avoid [..].
+// Optional wyear_<year> record {t:'wyear', year, line, phases:[[label, text], ..]} gives the year's summary card.
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function watchYears(){ var ys = {}; watches().forEach(function(w){ ys[w.from.slice(0, 4)] = 1; }); for (var k in S.recs){ var r = S.recs[k]; if (r && r.t === 'wyear' && r.year) ys[r.year] = 1; } return Object.keys(ys).sort(); }
+function curYear(){
+  var ys = watchYears(), y = S.wyear || today().slice(0, 4);
+  if (ys.length && ys.indexOf(y) < 0){ y = ys.filter(function(x){ return x >= today().slice(0, 4); })[0] || ys[ys.length - 1]; }
+  return y;
+}
+function yearPos(d, y){ // 0..100 across the year
+  var a = pd(y + '-01-01'), b = pd((+y + 1) + '-01-01'), x = pd(d);
+  return Math.max(0, Math.min(100, (x - a) / (b - a) * 100));
+}
+function watchState(w){ var t = today(), to = w.to || w.from; return to < t ? 'past' : w.from > t ? 'next' : 'now'; }
+function yearHtml(){
+  var y = curYear(), ys = watchYears(), t = today(), filt = S.wfilt || 'all';
+  var all = watches().filter(function(w){ return w.from <= y + '-12-31' && (w.to || w.from) >= y + '-01-01'; });
+  var ws = all.filter(function(w){ return filt === 'all' || w.kind === filt; });
+  var h = topHtml(y, 'Year timeline', '<button class="icon-btn" data-act="watch-open" aria-label="Add or manage dates">＋</button>');
+  if (ys.length > 1) h += '<div class="seg sm">' + ys.map(function(x){ return '<button class="' + (x === y ? 'on' : '') + '" data-act="wyear" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>';
+  if (!all.length) return h + '<div class="card">' + empty('🗓', 'No dates for ' + y + ' yet. Add a window with ＋, or restore a dates file from Settings → Restore.', '<button class="btn sm" data-act="watch-open">Add a window</button>') + '</div>';
+  // the year in one line
+  var yr = S.recs['wyear_' + y];
+  var nUse = all.filter(function(w){ return w.kind === 'chance'; }).length, nCare = all.length - nUse;
+  h += '<div class="card hero soft yhero"><div class="tiny muted" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700">' + y + ' at a glance</div>' +
+    (yr && yr.line ? '<div class="yline">' + esc(yr.line) + '</div>' : '') +
+    '<div class="ycount"><span class="w-chance">✨ ' + nUse + ' to use</span><span class="w-watch">⚠️ ' + nCare + ' to be careful in</span></div>' +
+    (yr && yr.phases ? '<div class="yphases">' + yr.phases.map(function(p){ return '<div><b>' + esc(p[0]) + '</b><span>' + esc(p[1]) + '</span></div>'; }).join('') + '</div>' : '') + '</div>';
+  // what's on now / next
+  var now = all.filter(function(w){ return watchState(w) === 'now'; }), nxt = all.filter(function(w){ return watchState(w) === 'next'; })[0];
+  if (now.length || nxt) h += '<div class="card"><div class="h2">📍 Where you are</div>' + now.map(function(w){ return watchRow(w); }).join('') + (nxt ? '<div class="tiny muted" style="margin:6px 2px 6px">NEXT UP</div>' + watchRow(nxt) : '') + '</div>';
+  // the chart
+  var tp = y === t.slice(0, 4) ? yearPos(t, y) : -1;
+  h += '<div class="card"><div class="h2">📊 The year on one page</div>' +
+    '<div class="chips" style="margin-bottom:10px">' + [['all','All'],['chance','✨ Use it'],['watch','⚠️ Be careful']].map(function(o){ return '<button class="chip' + (filt === o[0] ? ' on' : '') + '" data-act="wfilt" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="gantt">' + '<div class="gmon">' + MON.map(function(m){ return '<span>' + m[0] + '</span>'; }).join('') + '</div>' +
+    ws.map(function(w){
+      var a = yearPos(w.from, y), b = yearPos(addDays(w.to || w.from, 1), y), wd = Math.max(1.6, b - a);
+      return '<button class="grow-row ' + watchState(w) + '" data-act="watch-view" data-v="' + w.id + '"><span class="gl">' + esc(w.emoji || '') + ' ' + esc(w.title) + '</span>' +
+        '<span class="gtrack">' + MON.map(function(){ return '<i></i>'; }).join('') + '<b class="gbar ' + (w.kind === 'chance' ? 'w-chance' : 'w-watch') + '" style="left:' + a.toFixed(2) + '%;width:' + wd.toFixed(2) + '%"></b>' + (tp >= 0 ? '<u style="left:' + tp.toFixed(2) + '%"></u>' : '') + '</span></button>';
+    }).join('') + '</div><div class="tiny muted" style="margin-top:8px">Tap a bar for the details. The pink line is today.</div></div>';
+  // month by month
+  MON.forEach(function(m, i){
+    var ms = y + '-' + pad(i + 1) + '-01', me = y + '-' + pad(i + 1) + '-' + pad(daysIn(y + '-' + pad(i + 1)));
+    var inM = ws.filter(function(w){ return w.from <= me && (w.to || w.from) >= ms; });
+    if (!inM.length) return;
+    var past = me < t, cur = ms <= t && t <= me;
+    h += '<div class="card ymonth' + (past ? ' past' : '') + (cur ? ' cur' : '') + '"><div class="h2">' + MON[i] + ' ' + y + (cur ? ' <span class="ynow">this month</span>' : '') + '</div>' +
+      inM.map(function(w){
+        var starts = w.from >= ms, ends = (w.to || w.from) <= me;
+        var lab = starts && ends ? dShort(w.from) + (w.to && w.to !== w.from ? ' → ' + dShort(w.to) : '') : starts ? 'starts ' + dShort(w.from) : ends ? 'ends ' + dShort(w.to) : 'all month';
+        return '<button class="item" data-act="watch-view" data-v="' + w.id + '"><div class="em ' + (w.kind === 'chance' ? 'w-chance' : 'w-watch') + '">' + esc(w.emoji || '') + '</div><div class="grow"><div class="t">' + esc(w.title) + '</div><div class="small muted">' + esc(lab) + (w.area ? ' · ' + esc(w.area) : '') + '</div></div><b class="muted">›</b></button>';
+      }).join('') + '</div>';
+  });
+  return h + '<div class="hint">Dates are approximate (a few days either side). Use them to time your pushes and your pauses.</div>';
+}
+function watchView(id){
+  var w = S.recs[id]; if (!w) return;
+  var st = watchState(Object.assign({id:id}, w)), t = today(), to = w.to || w.from, len = diffDays(w.from, to) + 1;
+  var when = st === 'past' ? 'Ended ' + dShort(to) : st === 'now' ? 'Running now · ' + (diffDays(t, to) + 1) + ' day' + (diffDays(t, to) ? 's' : '') + ' left' : 'Starts in ' + diffDays(t, w.from) + ' day' + (diffDays(t, w.from) === 1 ? '' : 's');
+  function lst(a){ return '<ul class="wlist">' + [].concat(a).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }
+  openSheet(shead((w.emoji ? w.emoji + ' ' : '') + esc(w.title)) +
+    '<div class="wvhead ' + (w.kind === 'chance' ? 'w-chance' : 'w-watch') + '"><b>' + (w.kind === 'chance' ? '✨ Use it' : '⚠️ Be careful') + (w.area ? ' · ' + esc(w.area) : '') + '</b><span>' + esc(dShort(w.from) + (to !== w.from ? ' → ' + dShort(to) : '')) + ' · ' + len + ' day' + (len === 1 ? '' : 's') + '</span><span class="wwhen">' + esc(when) + '</span></div>' +
+    (w.why ? '<div class="sec">Why</div><div class="small" style="line-height:1.55">' + esc(w.why) + '</div>' : '') +
+    (w.dos && w.dos.length ? '<div class="sec">Do</div>' + lst(w.dos) : '') +
+    (w.avoid && w.avoid.length ? '<div class="sec">Avoid</div>' + lst(w.avoid) : '') +
+    (w.tip ? '<div class="sec">In one line</div><div class="tplfocus" style="margin:0">🎯 ' + esc(w.tip) + '</div>' : '') +
+    '<div class="btns" style="margin-top:16px"><button class="btn ghost" data-act="close">Close</button><button class="btn bad" data-act="watch-del" data-v="' + id + '">Delete</button></div>');
 }
 function watchSheet(){
   var t = today(), all = watches(), past = all.filter(function(w){ return (w.to || w.from) < t; }), cur = all.filter(function(w){ return (w.to || w.from) >= t; });
@@ -2244,7 +2340,8 @@ function watchSheet(){
     '<div class="two">' + fld('From', '<input id="w-from" type="date" value="' + t + '">') + fld('To', '<input id="w-to" type="date" value="' + t + '">') + '</div>' +
     chips('wkind', [['watch','⚠️ Be careful'],['chance','✨ Use it']], 'watch') +
     fld('What to do', '<input id="w-tip" placeholder="No big buys. Pause before replying.">') +
-    '<div class="btns"><button class="btn" data-act="watch-save">Add</button><button class="btn ghost" data-act="watch-ics">📅 Add to phone calendar</button></div>');
+    '<div class="btns"><button class="btn" data-act="watch-save">Add</button><button class="btn ghost" data-act="watch-ics">📅 Add to phone calendar</button></div>' +
+    (S.tab !== 'year' ? '<button class="btn ghost block" style="margin-top:8px" data-act="tab" data-v="year">📊 Open the year timeline</button>' : ''));
 }
 function watchIcs(){
   var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
@@ -5070,7 +5167,10 @@ var A = {
   pday:function(el){ S.pday = el.dataset.v; render(); },
   'watch-open':function(){ watchSheet(); },
   'watch-ics':function(){ watchIcs(); },
-  'watch-del':function(el){ var w = S.recs[el.dataset.v]; if (!w || !confirm('Delete "' + w.title + '"?')) return; del(el.dataset.v); setTimeout(watchSheet, 0); toast('Deleted'); },
+  'watch-del':function(el){ var w = S.recs[el.dataset.v]; if (!w || !confirm('Delete "' + w.title + '"?')) return; var fromView = !!el.closest('.btns') && el.classList.contains('bad'); del(el.dataset.v); if (fromView) closeSheet(); else setTimeout(watchSheet, 0); toast('Deleted'); },
+  'watch-view':function(el){ watchView(el.dataset.v); },
+  wyear:function(el){ S.wyear = el.dataset.v; render(); },
+  wfilt:function(el){ S.wfilt = el.dataset.v; render(); },
   'watch-save':function(){
     var title = val('w-title').trim(), from = val('w-from'), to = val('w-to') || from;
     if (!title){ toast('Name the window', 'warn'); return; }
